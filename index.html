@@ -53,7 +53,8 @@ li+li{border-top:1px solid var(--line)}
 #zoom{right:12px;top:12px;flex-direction:column;gap:6px}#zoom button{width:44px;padding:0;font-size:22px;line-height:1}#zoom #world{font-size:13px}
 #key{left:12px;bottom:28px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;background:color-mix(in srgb,var(--bg) 88%,transparent);padding:6px 10px;border-radius:8px;max-width:calc(100% - 24px);pointer-events:none}
 #key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--dot);border:2px solid var(--dot);box-sizing:border-box}
-#key .o::before{background:#f59a94}#key .t::before{background:var(--ros);border-color:light-dark(var(--ros),#9dbcf0)}h2:focus{outline:0}#key.roast span:not(.t){display:none}
+#key .o::before{background:#f59a94}#key .t::before{background:var(--ros);border-color:light-dark(var(--ros),#9dbcf0)}h2:focus{outline:0}#ramp{left:12px;bottom:66px;display:block;width:230px;font-size:12px;background:color-mix(in srgb,var(--bg) 92%,transparent);padding:6px 10px 6px;border-radius:8px;pointer-events:none}#ramp[hidden]{display:none}#ramp s{display:block;height:11px;border-radius:3px;margin-top:4px;background:linear-gradient(90deg,#313695,#4575b4,#74add1,#abd9e9,#e0f3f8,#ffffbf,#fee090,#fdae61,#f46d43,#d73027,#a50026)}#ramp div{display:flex;justify-content:space-between;margin-top:2px}#hk:not([hidden])~#ramp{bottom:132px}
+#key.heat{display:none}#ramp{bottom:28px}#hk:not([hidden])~#ramp{bottom:132px}#ramp p{margin:4px 0 0;font-size:11.5px;color:var(--soft,inherit)}#ramp i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1d0f13;border:1px solid #fff;box-shadow:0 0 0 1px #1d0f13;margin:0 4px 0 1px}#ramp i.o{background:#fff;border-color:#fff;margin-left:8px}#key.roast span:not(.t){display:none}
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;z-index:3;background:var(--sea);color:#1d2c38;padding:20px;text-align:center}
 #load progress{width:220px;accent-color:var(--cherry)}
 #tip{position:absolute;z-index:4;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:5px 9px;border-radius:7px;max-width:260px;transform:translate(-50%,calc(-100% - 12px))}
@@ -68,7 +69,7 @@ details{margin-top:26px;border-top:1px solid var(--line)}summary{min-height:48px
 #ht{left:12px;top:12px}#ht button{font-size:14px;font-weight:600;padding:0 12px}#ht button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #hk{left:12px;bottom:66px;display:block;width:250px;font-size:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);padding:7px 10px 5px;border-radius:8px;pointer-events:none}#hk s{display:block;height:9px;border-radius:3px;background:linear-gradient(90deg,#cfe0c0,#ecebc4 32%,#eeddaa 48%,#dfc08a 64%,#c79f70 80%,#a9805c)}#hk div{display:flex;justify-content:space-between;margin-top:2px;font-variant-numeric:tabular-nums}
 .maplibregl-ctrl-attrib{font-size:11px;background:none!important}
-@media(max-width:640px){body{grid-template:47dvh minmax(0,1fr)/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);padding:16px 16px 40px}h1{font-size:26px}h2{font-size:24px}#key{bottom:8px;left:8px;font-size:13px}#hk{left:8px;bottom:46px}.maplibregl-ctrl-attrib{display:none}}
+@media(max-width:640px){body{grid-template:47dvh minmax(0,1fr)/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);padding:16px 16px 40px}h1{font-size:26px}h2{font-size:24px}#key{bottom:8px;left:8px;font-size:13px}#hk{left:8px;bottom:46px}#ramp{left:8px;bottom:8px;width:200px}#hk:not([hidden])~#ramp{bottom:110px}.maplibregl-ctrl-attrib{display:none}}
 #info h2{font-size:22px;margin:30px 0 8px}#info dl,#info dd{margin:0}#info dt{font-weight:600;margin-top:14px}#info ol{margin:0;padding:0;list-style:none;counter-reset:n}#info li{counter-increment:n;position:relative;padding:0 0 16px 42px;border:0}#info li::before{content:counter(n);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font-weight:600;font-size:14px}#info li:not(:last-child)::after{content:"";position:absolute;left:13px;top:32px;bottom:4px;width:2px;background:var(--line)}#info details{margin-top:14px}
 #wheel svg{display:block;width:100%;max-width:330px;margin:4px auto}#wheel [data-f]{cursor:pointer}#wheel text{font:600 13px Figtree,sans-serif;pointer-events:none}#wheel path:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
 .fb{display:grid;gap:7px;margin:10px 0}.fb div{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:14px}.fb s{position:relative;height:10px;border-radius:5px;background:var(--tint);text-decoration:none}.fb u{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.fb em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.fb b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
@@ -85,6 +86,7 @@ details{margin-top:26px;border-top:1px solid var(--line)}summary{min-height:48px
  <div id="zoom" class="tool"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="world" aria-label="Show the whole world">All</button></div>
  <div id="ht" class="tool"><button id="hb" aria-pressed="false">Land height</button></div>
  <div id="hk" class="tool" hidden><s></s><div><span>0</span><span>500</span><span>1,000</span><span>1,500</span><span>2,000</span><span>2,500 m</span></div></div>
+ <div id="ramp" class="tool" hidden></div>
  <div id="key" class="tool"><span>Producer</span><span class="o">Only region known</span><span class="t">Roaster</span></div>
  <div id="load"><b>Loading the map</b><progress id="bar" max="100" value="0" aria-label="Loading"></progress><span id="msg" class="small"></span></div>
  <div id="tip" hidden></div>
@@ -140,11 +142,11 @@ details{margin-top:26px;border-top:1px solid var(--line)}summary{min-height:48px
    </ol>
    <h2>Tasting notes and the Flavor view</h2>
    <p>The notes are the words roasters used for each coffee, from shop pages that label them and from Firstbloom Data. <span id="flcover"></span> Each word was sorted into one of ten families, and a coffee counts once for every family it mentions. Notes written in Japanese, Chinese or Korean are mostly not read.</p>
-   <p>An area’s share is the part of its coffees that mention a family. “Stands out” colors the family that is furthest above the average for all coffees, and only where the gap is unlikely to be chance. Countries need 15 coffees to be colored and regions need 10.</p>
+   <p>An area’s share is the part of its coffees that mention a family. The “All” view colors the family that is furthest above the average for all coffees, and only where the gap is unlikely to be chance. Countries need 15 coffees to be colored and regions need 10.</p>
    <p>Treat it as a description of how these coffees are sold. Variety and processing shape flavor as much as place does, roasters describe things differently, and one busy farm can weigh heavily on a small region. The wheel and colors are this map’s own, not the SCA and World Coffee Research flavor wheel.</p>
    <h2>Varietals and the Varietal view</h2>
    <p>A coffee’s varietal is read from its name or a variety line in the shop’s description, from the variety table in Firstbloom Data, or from Cup of Excellence results. Spellings are merged, such as Geisha with Gesha, and Ethiopian heirloom, landrace and 74-series names are grouped as Ethiopian landraces. A coffee naming several counts once for each. <span class="vcover"></span></p>
-   <p>An area’s share is the part of its coffees with a stated varietal that name it. “Stands out” colors the varietal furthest above its overall share, and only where the gap is unlikely to be chance. Countries need 15 coffees to be colored and regions need 10. It reflects what specialty roasters and auctions chose to sell, not what is planted.</p>
+   <p>An area’s share is the part of its coffees with a stated varietal that name it. The “All” view colors the varietal furthest above its overall share, and only where the gap is unlikely to be chance. Countries need 15 coffees to be colored and regions need 10. It reflects what specialty roasters and auctions chose to sell, not what is planted.</p>
    <h2>Reading the prices</h2>
    <p><b>Shop prices</b> use the bag closest to 250 g and exchange rates of <span id="fxd"></span>. The original price and bag size stay next to it. Shops in Europe, the UK and Australia usually include sales tax, and shops in the US and Canada usually do not. Shipping is never included. A sold out coffee keeps the last price its page showed, which may be a few years old.</p>
    <p><b>A roaster’s typical price</b> is the middle price of its single origin coffees for sale, in bags of 100 to 400 g, without decaf. It needs at least 3 coffees.</p>
@@ -185,14 +187,15 @@ const none={type:'FeatureCollection',features:[]};
 
 const HT={'height-world':[-180,85.05113,180,-85.05113],'height-americas':[-119.0039,25.00597,-33.00293,-27.00041],'height-africa':[-15.99609,21.00247,52.99805,-27.00041],'height-asia':[70.00488,30.99645,158.00537,-14.0087]};
 const img=(f,b)=>({type:'image',url:new URL(f,document.baseURI).href,coordinates:[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]]});
-function height(on){S.ht=on;$('hb').setAttribute('aria-pressed',on);$('hk').hidden=!on;for(const k in HT){if(on&&!map.getSource(k)){map.addSource(k,img(k+'.webp',HT[k]));map.addLayer(layers().find(l=>l.id===k),'ocean')}if(map.getLayer(k))map.setLayoutProperty(k,'visibility',on?'visible':'none')}}
+function height(on){S.ht=on;$('hb').setAttribute('aria-pressed',on);$('hk').hidden=!on;for(const k in HT){if(on&&!map.getSource(k)){map.addSource(k,img(k+'.webp',HT[k]));map.addLayer(layers().find(l=>l.id===k),map.getLayer('fc')?'fc':'ocean')}if(map.getLayer(k))map.setLayoutProperty(k,'visibility',on?'visible':'none')}}
 function layers(){const c=C,size=['interpolate',['linear'],['zoom'],1,['+',1.1,['*',.55,['sqrt',['get','n']]]],5,['+',2,['*',1.5,['sqrt',['get','n']]]],9,['+',4.6,['*',2,['sqrt',['get','n']]]]];
  const dim=sel?.t?.length?.18:!sel&&(S.tab==='f'||S.tab==='v'&&vF<0)?.15:1, region=['==',['get','x'],3];
+ const heat=!sel&&!!heatScale();
  return [
  {id:'sea',type:'background',paint:{'background-color':c.sea}},
- {id:'land',type:'fill',source:'land',paint:{'fill-color':c.land}},
- {id:'growland',type:'fill',source:'growers',paint:{'fill-color':c.land}},
- {id:'terrain',type:'raster',source:'terrain',paint:{'raster-opacity':1,'raster-fade-duration':0}},
+ {id:'land',type:'fill',source:'land',paint:{'fill-color':heat?'#dcd9d7':c.land}},
+ {id:'growland',type:'fill',source:'growers',paint:{'fill-color':heat?'#dcd9d7':c.land}},
+ {id:'terrain',type:'raster',source:'terrain',paint:{'raster-opacity':heat?0:1,'raster-fade-duration':0}},
  ...Object.keys(HT).map(k=>({id:k,type:'raster',source:k,layout:{visibility:S.ht?'visible':'none'},paint:{'raster-opacity':1,'raster-fade-duration':0}})),
  {id:'ocean',type:'fill',source:'sea',paint:{'fill-color':c.sea}},
  {id:'landline',type:'line',source:'land',paint:{'line-color':c.line,'line-width':['interpolate',['linear'],['zoom'],1,.4,6,1.2],'line-opacity':.7}},
@@ -201,14 +204,14 @@ function layers(){const c=C,size=['interpolate',['linear'],['zoom'],1,['+',1.1,[
  {id:'regions',type:'line',source:'regions',minzoom:4,paint:{'line-color':c.line,'line-width':.8,'line-dasharray':[3,2]}},
  {id:'borders',type:'line',source:'growers',paint:{'line-color':c.line,'line-width':['interpolate',['linear'],['zoom'],1,.6,6,1.6]}},
  {id:'lines',type:'line',source:'lines',layout:{'line-cap':'round'},paint:{'line-color':c.ros,'line-width':1.6,'line-opacity':.55}},
- {id:'dots',type:'circle',source:'prod',layout:{'circle-sort-key':['get','n']},paint:{'circle-radius':size,
-  'circle-color':['case',region,c.pale,c.dot],'circle-stroke-color':['case',region,c.dot,c.edge],'circle-stroke-width':['interpolate',['linear'],['zoom'],2,['case',region,.6,.2],7,['case',region,1.2,1]],
-  'circle-opacity':S.tab==='v'&&!sel&&vF>=0?['interpolate',['linear'],['zoom'],3,.3,5,.9]:.9*dim,'circle-stroke-opacity':S.tab==='v'&&!sel&&vF>=0?['interpolate',['linear'],['zoom'],3,.3,5,1]:dim}},
+ {id:'dots',type:'circle',source:'prod',layout:{'circle-sort-key':['get','n']},paint:{'circle-radius':heat?['interpolate',['linear'],['zoom'],1,['+',.5,['*',.25,['sqrt',['get','n']]]],5,['+',1.5,['*',1,['sqrt',['get','n']]]],9,['+',4.6,['*',2,['sqrt',['get','n']]]]]:size,
+  'circle-color':heat?['case',region,'#ffffff','#1d0f13']:['case',region,c.pale,c.dot],'circle-stroke-color':heat?['case',region,'#1d0f13','#ffffff']:['case',region,c.dot,c.edge],'circle-stroke-width':['interpolate',['linear'],['zoom'],2,['case',region,heat?.5:.6,heat?.4:.2],7,['case',region,1.2,1]],
+  'circle-opacity':S.tab==='v'&&!sel&&vF>=0?['interpolate',['linear'],['zoom'],3,.6,5,.95]:heat?.35:.9*dim,'circle-stroke-opacity':S.tab==='v'&&!sel&&vF>=0?['interpolate',['linear'],['zoom'],3,.6,5,1]:heat?.35:dim}},
  {id:'cnames',type:'symbol',source:'cnames',minzoom:.9,maxzoom:5.2,filter:['any',['==',['get','p'],1],['>=',['zoom'],3]],layout:{'text-field':['get','n'],'text-font':FONT,'text-size':['interpolate',['linear'],['zoom'],2,11,5,15],'text-max-width':7,'symbol-sort-key':['get','s']},paint:{'text-color':c.txt,'text-halo-color':c.halo,'text-halo-width':1.4,'text-opacity':['case',['==',['get','p'],1],.95,.6]}},
  {id:'rnames',type:'symbol',source:'rnames',minzoom:5.2,maxzoom:8.6,layout:{'text-field':['get','n'],'text-font':FONT,'text-size':13,'text-max-width':7},paint:{'text-color':c.txt,'text-halo-color':c.halo,'text-halo-width':1.4,'text-opacity':.7}},
  {id:'towns',type:'symbol',source:'towns',minzoom:5.5,filter:['<=',['get','k'],['step',['zoom'],0,6.2,1,7.4,2,8.6,3]],layout:{'text-field':['get','n'],'text-font':FONT,'text-size':12,'symbol-sort-key':['get','k'],'text-padding':6},paint:{'text-color':c.txt,'text-halo-color':c.halo,'text-halo-width':1.3}},
  {id:'pick',type:'circle',source:'pick',paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,['match',['get','t'],'p',sel?.t==='r'?3.5:9,sel?.t==='r'?9:4.5],7,['match',['get','t'],'p',9,8]],'circle-color':['match',['get','t'],'p',c.dot,c.ros],'circle-stroke-color':c.edge,'circle-stroke-width':2}},
- {id:'dnames',type:'symbol',source:'prod',minzoom:7.6,layout:{'text-field':['get','name'],'text-font':FONT,'text-size':13,'text-anchor':'top','text-offset':[0,.8],'text-max-width':9,'symbol-sort-key':['-',0,['get','n']]},paint:{'text-color':c.dot,'text-halo-color':c.halo,'text-halo-width':1.6,'text-opacity':sel?.35:1}},
+ {id:'dnames',type:'symbol',source:'prod',minzoom:7.6,layout:{'text-field':['get','name'],'text-font':FONT,'text-size':13,'text-anchor':'top','text-offset':[0,.8],'text-max-width':9,'symbol-sort-key':['-',0,['get','n']]},paint:{'text-color':heat?'#1d0f13':c.dot,'text-halo-color':heat?'#ffffff':c.halo,'text-halo-width':1.6,'text-opacity':sel?.35:1}},
  {id:'pnames',type:'symbol',source:'pick',layout:{'text-field':['get','name'],'text-font':FONT,'text-size':['match',['get','t'],'p',15,13],'text-anchor':'top','text-offset':[0,.8],'text-max-width':9,'symbol-sort-key':['match',['get','t'],'p',0,1]},paint:{'text-color':['match',['get','t'],'p',c.dot,c.ros],'text-halo-color':c.halo,'text-halo-width':1.8}}
 ]}
 function repaint(){for(const l of layers())if(map.getLayer(l.id))for(const k in l.paint)map.setPaintProperty(l.id,k,l.paint[k])}
@@ -233,9 +236,9 @@ const areaV=k=>k[0]==='c'?FL.country[k.slice(2)]:FL.region[k.slice(2)];
 const areaName=k=>{const q=k.split('|');return q[0]==='c'?cn(q[1]):q[2]+', '+cn(q[1])};
 function areaStyle(v,min){if(!v||v[0]<min)return null;
  if(flF<0){const f=v[2];if(f<0)return[NONE,.6];return[FC[f],Math.min(.92,.62+(v[1][f]/v[0]/FL.world[f]-1.15)*.35)]}
- const p=(v[1][flF]+10*FL.world[flF])/(v[0]+10);return[FC[flF],Math.max(.07,Math.min(.95,p/(2*FL.world[flF])))]}
+ return[heatAt(heatScale(),v[1][flF]/v[0]),.95]}
 function paintAreas(){for(const[src,kind,min]of[['g','c',15],['r','r',10]]){for(const f of geoF[src].features){const q=f.properties,k=kind==='c'?'c|'+q.c:'r|'+q.c+'|'+q.n,st=S.tab==='v'?varStyle(vareaV(k),min):areaStyle(areaV(k),min);q.k=st?k:'';q.col=st?st[0]:NONE;q.op=st?st[1]:0}map.getSource(src==='g'?'fcty':'freg').setData(geoF[src])}}
-async function flavorSync(){if(!map||!FL||!map.getSource('prod'))return;roastSync();const on=(S.tab==='f'||S.tab==='v')&&!sel,state=on+'|'+S.tab+'|'+flF+'|'+vF;if(state===flState)return;flState=state;
+async function flavorSync(){if(!map||!FL||!map.getSource('prod'))return;roastSync();rampSync();const on=(S.tab==='f'||S.tab==='v')&&!sel,state=on+'|'+S.tab+'|'+flF+'|'+vF;if(state===flState)return;flState=state;
  if(on&&!geoF){geoWait=geoWait||Promise.all(['growers','regions'].map(n=>fetch(n+'.json').then(x=>x.json())));const[g,r]=await geoWait;if(!geoF){geoF={g,r};
    map.addSource('fcty',{type:'geojson',data:g});map.addSource('freg',{type:'geojson',data:r});const paint={'fill-color':['get','col'],'fill-opacity':['get','op']};
    map.addLayer({id:'fc',type:'fill',source:'fcty',maxzoom:4.2,paint},'ocean');map.addLayer({id:'fr',type:'fill',source:'freg',minzoom:4.2,paint},'ocean')}}
@@ -245,15 +248,15 @@ async function flavorSync(){if(!map||!FL||!map.getSource('prod'))return;roastSyn
 function wheel(){const n=10,R0=56,R1=148,pt=(r,a)=>[(r*Math.cos(a)).toFixed(2),(r*Math.sin(a)).toFixed(2)].join(' ');let h='';
  for(let i=0;i<n;i++){const a=i/n*2*Math.PI-Math.PI/2,b=(i+1)/n*2*Math.PI-Math.PI/2,m=(a+b)/2,deg=m*180/Math.PI,flip=deg>90;
   h+=`<g data-f="${i}" opacity="${flF<0||flF===i?1:.35}"><path tabindex="0" role="button" aria-label="${esc(FL.fam[i])}" aria-pressed="${flF===i}" d="M${pt(R0,a)}L${pt(R1,a)}A${R1} ${R1} 0 0 1 ${pt(R1,b)}L${pt(R0,b)}A${R0} ${R0} 0 0 0 ${pt(R0,a)}Z" fill="${FC[i]}" stroke="var(--bg)" stroke-width="2"/><text transform="rotate(${flip?deg-180:deg}) translate(${flip?-102:102} 0)" text-anchor="middle" dominant-baseline="central" fill="${FD[i]?'#2a1a1e':'#fff'}">${FS[i]}</text></g>`}
- $('wheel').innerHTML=`<svg viewBox="-150 -150 300 300" aria-label="Flavor families">${h}<g data-f="-1"><circle tabindex="0" role="button" aria-label="Show what stands out" r="50" fill="${flF<0?'var(--ink)':'var(--tint)'}"/><text text-anchor="middle" fill="${flF<0?'var(--bg)':'var(--ink)'}"><tspan x="0" y="-3">Stands</tspan><tspan x="0" y="13">out</tspan></text></g></svg>`}
+ $('wheel').innerHTML=`<svg viewBox="-150 -150 300 300" aria-label="Flavor families">${h}<g data-f="-1"><circle tabindex="0" role="button" aria-label="All flavors" r="50" fill="${flF<0?'var(--ink)':'var(--tint)'}"/><text text-anchor="middle" fill="${flF<0?'var(--bg)':'var(--ink)'}"><tspan x="0" y="5">All</tspan></text></g></svg>`}
 const flRow=(k,right,sub)=>`<li><button class="row" data-area="${esc(k)}"><b>${esc(areaName(k))}</b><span>${sub}</span><i>${right}</i></button></li>`;
 function flavorPanel(){if(!FL)return;wheel();
- $('flkey').innerHTML=flF<0?`Each area takes the color of the family it mentions unusually often. ${sw(NONE)}Grey means nothing stands out. No color means too few coffees.`:`${sw(FC[flF])}Darker means more of the area’s coffees mention it. Words counted include ${esc(FL.words[flF].join(', '))}.`;
+ $('flkey').innerHTML=flF<0?`Each area is colored by what it mentions more than other areas do. ${sw(NONE)}Grey means nothing sets it apart. No color means too few coffees.`:`Blue areas mention it least and red areas most, on the scale shown on the map. No color means too few coffees. Words counted include ${esc(FL.words[flF].join(', '))}.`;
  const all=[...Object.entries(FL.country).filter(x=>x[1][0]>=15).map(([c,v])=>['c|'+c,v]),...Object.entries(FL.region).map(([c,v])=>['r|'+c,v])];
  let h='';
  if(flA&&areaV(flA)){const v=areaV(flA),o=v[1].map((k,i)=>[k/v[0],i]).sort((a,b)=>b[0]-a[0]),top=Math.max(.6,o[0][0],...FL.world);
   h=`<div class="box"><h3>${esc(areaName(flA))}</h3><p class="soft small">${n1(v[0],'coffee')} with tasting notes. The line on each bar is the average for all coffees.</p><div class="fb">${o.map(([p,i])=>`<div><span>${FS[i]}</span><s><u style="width:${p/top*100}%;background:${FC[i]}"></u><em style="left:${FL.world[i]/top*100}%"></em></s><b>${pct(p)}</b></div>`).join('')}</div><button id="flclear">Back to all areas</button></div>`}
- else if(flF<0){h=`<h3><span>Countries</span><span></span></h3><ul>${all.filter(x=>x[0][0]==='c').sort((a,b)=>b[1][0]-a[1][0]).map(([k,v])=>v[2]<0?flRow(k,'',`Nothing stands out, ${n1(v[0],'coffee')}`):flRow(k,pct(v[1][v[2]]/v[0]),`${sw(FC[v[2]])}${esc(FL.fam[v[2]])}, against ${pct(FL.world[v[2]])} overall. ${n1(v[0],'coffee')}`)).join('')}</ul>`}
+ else if(flF<0){h=`<h3><span>Countries</span><span></span></h3><ul>${all.filter(x=>x[0][0]==='c').sort((a,b)=>b[1][0]-a[1][0]).map(([k,v])=>v[2]<0?flRow(k,'',`Nothing sets it apart, ${n1(v[0],'coffee')}`):flRow(k,pct(v[1][v[2]]/v[0]),`${sw(FC[v[2]])}${esc(FL.fam[v[2]])}, against ${pct(FL.world[v[2]])} overall. ${n1(v[0],'coffee')}`)).join('')}</ul>`}
  else{const sc=v=>(v[1][flF]+10*FL.world[flF])/(v[0]+10),list=t=>all.filter(x=>x[0][0]===t).sort((a,b)=>sc(b[1])-sc(a[1])).slice(0,8).map(([k,v])=>flRow(k,pct(v[1][flF]/v[0]),n1(v[0],'coffee'))).join('');
   h=`<p class="soft small">${esc(FL.fam[flF])} is mentioned for ${pct(FL.world[flF])} of all coffees.</p><h3><span>Countries with the most</span><span></span></h3><ul>${list('c')}</ul><h3><span>Regions with the most</span><span></span></h3><ul>${list('r')}</ul>`}
  $('flinfo').innerHTML=h}
@@ -269,16 +272,16 @@ let VD=null,vF=-1,vA='';
 const vcol=i=>VC[VD.names[i]]||NONE,vname=i=>VD.names[i]==='Catuai'?'Catuaí':VD.names[i],vareaV=k=>k[0]==='c'?VD.country[k.slice(2)]:VD.region[k.slice(2)];
 function varStyle(v,min){if(!v||v[0]<min)return null;
  if(vF<0){const f=v[2];if(f<0)return[NONE,.6];return[vcol(f),Math.min(.9,.6+(v[1][f]/v[0]-VD.world[f])*.5)]}
- const sh=x=>(x[1][vF]+5*VD.world[vF])/(x[0]+5),mx=Math.max(...Object.values(VD.country).filter(x=>x[0]>=15).map(sh));return[vcol(vF),v[1][vF]?Math.min(.9,.2+.7*Math.sqrt(sh(v)/mx)):.04]}
+ return[heatAt(heatScale(),v[1][vF]/v[0]),.95]}
 const vRow=(k,right,sub)=>`<li><button class="row" data-varea="${esc(k)}"><b>${esc(areaName(k))}</b><span>${sub}</span><i>${right}</i></button></li>`;
 function varPanel(){if(!VD)return;
- $('vchips').innerHTML=`<button data-v="-1" aria-pressed="${vF<0}">Stands out</button>`+VD.names.map((n,i)=>`<button data-v="${i}" aria-pressed="${vF===i}">${sw(vcol(i))}${esc(vname(i))}</button>`).join('');
- $('vkey').innerHTML=vF<0?`Each area takes the color of the varietal it names unusually often. ${sw(NONE)}Grey means nothing stands out. No color means too few coffees.`:`${sw(vcol(vF))}Darker means more of the area’s coffees name it. Dots are the producers that have it.`;
+ $('vchips').innerHTML=`<button data-v="-1" aria-pressed="${vF<0}">All</button>`+VD.names.map((n,i)=>`<button data-v="${i}" aria-pressed="${vF===i}">${sw(vcol(i))}${esc(vname(i))}</button>`).join('');
+ $('vkey').innerHTML=vF<0?`Each area is colored by what it names more than other areas do. ${sw(NONE)}Grey means nothing sets it apart. No color means too few coffees.`:`Blue areas name it least or not at all and red areas most, on the scale shown on the map. Small shares are stretched apart so they still differ. No color means too few coffees. Dots are the producers that have it.`;
  const all=[...Object.entries(VD.country).filter(x=>x[1][0]>=15).map(([c,v])=>['c|'+c,v]),...Object.entries(VD.region).map(([c,v])=>['r|'+c,v])];
  let h='';
  if(vA&&vareaV(vA)){const v=vareaV(vA),o=v[1].map((k,i)=>[k/v[0],i]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,8),top=Math.max(.6,o[0]?.[0]||0);
   h=`<div class="box"><h3>${esc(areaName(vA))}</h3><p class="soft small">${n1(v[0],'coffee')} with a stated varietal. The line on each bar is the share for all coffees.</p><div class="fb vb">${o.map(([p,i])=>`<div><span>${esc(vname(i))}</span><s><u style="width:${p/top*100}%;background:${vcol(i)}"></u><em style="left:${VD.world[i]/top*100}%"></em></s><b>${pct(p)}</b></div>`).join('')}</div><button id="vclear">Back to all areas</button></div>`}
- else if(vF<0){h=`<h3><span>Countries</span><span></span></h3><ul>${all.filter(x=>x[0][0]==='c').sort((a,b)=>b[1][0]-a[1][0]).map(([k,v])=>v[2]<0?vRow(k,'',`Nothing stands out, ${n1(v[0],'coffee')}`):vRow(k,pct(v[1][v[2]]/v[0]),`${sw(vcol(v[2]))}${esc(vname(v[2]))}, against ${pct(VD.world[v[2]])} overall. ${n1(v[0],'coffee')}`)).join('')}</ul>`}
+ else if(vF<0){h=`<h3><span>Countries</span><span></span></h3><ul>${all.filter(x=>x[0][0]==='c').sort((a,b)=>b[1][0]-a[1][0]).map(([k,v])=>v[2]<0?vRow(k,'',`Nothing sets it apart, ${n1(v[0],'coffee')}`):vRow(k,pct(v[1][v[2]]/v[0]),`${sw(vcol(v[2]))}${esc(vname(v[2]))}, against ${pct(VD.world[v[2]])} overall. ${n1(v[0],'coffee')}`)).join('')}</ul>`}
  else{const sc=v=>(v[1][vF]+5*VD.world[vF])/(v[0]+5),list=t=>all.filter(x=>x[0][0]===t&&x[1][1][vF]).sort((a,b)=>sc(b[1])-sc(a[1])).slice(0,8).map(([k,v])=>vRow(k,pct(v[1][vF]/v[0]),`${v[1][vF]} of ${n1(v[0],'coffee')}`)).join('');
   h=`<p class="soft small">${esc(vname(vF))} is named for ${pct(VD.world[vF])} of coffees that state a varietal.</p><h3><span>Countries with the most</span><span></span></h3><ul>${list('c')}</ul><h3><span>Regions with the most</span><span></span></h3><ul>${list('r')||'<li class="soft small">No region has enough coffees.</li>'}</ul>`}
  $('vinfo').innerHTML=h}
@@ -301,6 +304,13 @@ function roastSync(){const on=S.tab==='r'&&!sel;
  for(const id of['dots','dnames'])map.setLayoutProperty(id,'visibility',on?'none':'visible');
  if(map.getLayer('rost'))for(const id of['rost','rnm'])map.setLayoutProperty(id,'visibility',on?'visible':'none');
  $('key').classList.toggle('roast',on)}
+const HEAT=['#313695','#4575b4','#74add1','#abd9e9','#e0f3f8','#ffffbf','#fee090','#fdae61','#f46d43','#d73027','#a50026'];
+function heatCol(t){const x=t*(HEAT.length-1),i=Math.min(HEAT.length-2,Math.floor(x)),f=x-i,c=k=>[1,3,5].map(n=>parseInt(HEAT[k].slice(n,n+2),16)),a=c(i),b=c(i+1);return'#'+a.map((v,n)=>Math.round(v+(b[n]-v)*f).toString(16).padStart(2,'0')).join('')}
+function heatScale(){const v=S.tab==='v';if(!v&&S.tab!=='f')return null;const i=v?vF:flF,D=v?VD:FL;if(i<0||!D)return null;
+ const xs=Object.values(D.country).filter(x=>x[0]>=15).map(x=>x[1][i]/x[0]);return{i,v,lo:v?0:Math.min(...xs),hi:Math.max(...xs),pow:v?.5:1}}
+const heatAt=(h,p)=>heatCol(Math.pow(Math.max(0,Math.min(1,(p-h.lo)/(h.hi-h.lo||1))),h.pow));
+function rampSync(){const h=sel?null:heatScale();$('ramp').hidden=!h;$('key').classList.toggle('heat',!!h);if(!h)return;
+ $('ramp').innerHTML=`<b>${esc(h.v?vname(h.i):FL.fam[h.i])}</b>, share of coffees<s></s><div><span>${pct(h.lo)}</span><span>${pct(h.lo+(h.hi-h.lo)*Math.pow(.5,1/h.pow))}</span><span>${pct(h.hi)}${h.hi<.995?' or more':''}</span></div><p><i></i>Producer<i class="o"></i>Region only</p>`}
 function home(){
  const q=flat($('q').value.trim()),hit=s=>q.split(/\s+/).every(w=>s.includes(w));let h='';
  const inf=S.tab==='i',fla=S.tab==='f',vari=S.tab==='v';$('flav').hidden=!fla;$('var').hidden=!vari;$('fp').hidden=$('nowl').hidden=S.tab!=='p';$('fr').hidden=S.tab!=='r';$('info').hidden=!inf;$('q').hidden=$('list').hidden=inf||fla||vari;flavorSync();
