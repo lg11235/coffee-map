@@ -69,6 +69,7 @@ details{margin-top:26px;border-top:1px solid var(--line)}summary{min-height:48px
 #hk{left:12px;bottom:66px;display:block;width:250px;font-size:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);padding:7px 10px 5px;border-radius:8px;pointer-events:none}#hk s{display:block;height:9px;border-radius:3px;background:linear-gradient(90deg,#cfe0c0,#ecebc4 32%,#eeddaa 48%,#dfc08a 64%,#c79f70 80%,#a9805c)}#hk div{display:flex;justify-content:space-between;margin-top:2px;font-variant-numeric:tabular-nums}
 .maplibregl-ctrl-attrib{font-size:11px;background:none!important}
 @media(max-width:640px){body{grid-template:47dvh minmax(0,1fr)/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);padding:16px 16px 40px}h1{font-size:26px}h2{font-size:24px}#key{bottom:8px;left:8px;font-size:13px}#hk{left:8px;bottom:46px}.maplibregl-ctrl-attrib{display:none}}
+#info h2{font-size:22px;margin:30px 0 8px}#info dl,#info dd{margin:0}#info dt{font-weight:600;margin-top:14px}#info ol{margin:0;padding:0;list-style:none;counter-reset:n}#info li{counter-increment:n;position:relative;padding:0 0 16px 42px;border:0}#info li::before{content:counter(n);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font-weight:600;font-size:14px}#info li:not(:last-child)::after{content:"";position:absolute;left:13px;top:32px;bottom:4px;width:2px;background:var(--line)}#info details{margin-top:14px}
 </style>
 </head>
 <body>
@@ -85,8 +86,8 @@ details{margin-top:26px;border-top:1px solid var(--line)}summary{min-height:48px
  <div id="home">
   <h1>Coffee farms and the roasters who sell them</h1>
   <p class="soft" id="count">Zoom into a region, choose a producer, and see every roaster found so far.</p>
+  <div class="seg" role="group" aria-label="What to show"><button data-tab="p" aria-pressed="true">Producers</button><button data-tab="r" aria-pressed="false">Roasters</button><button data-tab="i" aria-pressed="false">Info</button></div>
   <input type="search" id="q" placeholder="Search a farm, producer or roaster" aria-label="Search a farm, producer or roaster" autocomplete="off">
-  <div class="seg" role="group" aria-label="What to list"><button data-tab="p" aria-pressed="true">Producers</button><button data-tab="r" aria-pressed="false">Roasters</button></div>
   <div class="filters" id="fp">
    <select id="origin" aria-label="Growing country"><option value="">All countries</option></select>
    <select id="min" aria-label="Number of roasters"><option value="1">Any roasters</option><option value="2">2+ roasters</option><option value="4">4+ roasters</option><option value="8">8+ roasters</option></select>
@@ -99,25 +100,41 @@ details{margin-top:26px;border-top:1px solid var(--line)}summary{min-height:48px
   </div>
   <label class="now" id="nowl"><input type="checkbox" id="now"> Only coffees for sale now</label>
   <div id="list"></div>
-  <details class="txt"><summary>Where this comes from</summary>
-   <p id="cover"></p>
-   <p><b>Shop listing.</b> Read from the roaster's own online shop on 28 December 2026, where the page names the producer. Sold out coffees that are still listed are kept and marked.</p>
-   <p><b>Sold earlier.</b> <a href="https://github.com/alexcaza/firstbloom-data">Firstbloom Data</a> by Alex Caza (CC BY 4.0), a catalogue of coffees roasters sold up to early 2021. It leans towards Canada and the US.</p>
-   <p><b>Bought at auction.</b> <a href="https://allianceforcoffeeexcellence.org/">Cup of Excellence</a> results, 1999 to 2026, where the named buyer is a recognised roaster.</p>
-   <p><b>Price report.</b> Green coffee reports published by Counter Culture, Tim Wendelboe, Heart, Metric, and Hoppenworth &amp; Ploch.</p>
-   <p><b>Locations.</b> Sources give a town, district or region, not coordinates. Each dot sits near that place, and dots that share a place are spread apart so they can be tapped. A paler red dot means only the region is known.</p>
-  </details>
-  <details class="txt"><summary>How prices and elevation work</summary>
-   <p><b>Shop prices.</b> The bag closest to 250 g, turned into US dollars per 100 g at exchange rates of <span id="fxd"></span>. The original price and bag size stay next to it. Shops in Europe, the UK and Australia usually include sales tax, and shops in the US and Canada usually do not. Shipping is never included. A sold out coffee keeps the last price its page showed, which may be a few years old.</p>
-   <p><b>Green coffee prices.</b> Shown only where someone published them, with the type and year. FOB is the price at the port of export. Farmgate is what the producer received. An auction price is for a prize lot and is usually far above normal. They are not adjusted for inflation.</p>
+  <div id="info" class="txt" hidden>
+   <p>This map connects specialty coffee producers with the roasters that have sold or bought their beans. There is no complete public list of these connections, so this one was pooled from four kinds of public source. <span id="cover"></span></p>
+   <h2>Where the data came from</h2>
+   <div class="bars" id="srcs"></div>
+   <p class="soft small">Producer and roaster links found in each source. Some links appear in more than one.</p>
+   <dl>
+    <dt>Roasters’ online shops</dt><dd>Product pages read on 28 December 2026, where the page names the producer. The shops to check came from the other sources below, public directories of roasters, and lists drawn up country by country. Coffees that are sold out but still listed are kept and marked.</dd>
+    <dt>Firstbloom Data</dt><dd>An open <a href="https://github.com/alexcaza/firstbloom-data">catalogue by Alex Caza</a> of coffees roasters sold up to early 2021 (CC BY 4.0). It leans towards Canada and the US.</dd>
+    <dt>Cup of Excellence auctions</dt><dd><a href="https://allianceforcoffeeexcellence.org/">Competition and auction results</a> from 1999 to 2026, used where the named buyer is a recognised roaster.</dd>
+    <dt>Roasters’ price reports</dt><dd>Reports on what they paid for green coffee, from Counter Culture, Tim Wendelboe, Heart, Metric, and Hoppenworth &amp; Ploch.</dd>
+   </dl>
+   <h2>How it was put together</h2>
+   <ol>
+    <li><b>Find the producer.</b> Software read each coffee’s name and description and picked out the farm, washing station, cooperative or person behind it. Blends and coffees that name nobody were left out.</li>
+    <li><b>Match the names.</b> The same producer is often spelled several ways. Two entries were joined only when they share a country and a name, and nothing about the place, or a farm’s owner, contradicts it. For common farm names, the owner or the place also had to agree. If it was still unclear which farm was meant, the coffee was left out.</li>
+    <li><b>Place the dot.</b> Sources give a town, district or region, not coordinates. That place was looked up in GeoNames, and the most precise one was used. <span id="precs"></span> Dots that share a place are spread apart so they can be tapped, so a dot is not the farm’s exact spot.</li>
+    <li><b>Add the elevation.</b> This is the growing elevation published for that producer’s coffees. When roasters differ, you see the full span, without figures far from the rest. It is never estimated from the map.</li>
+    <li><b>Compare the prices.</b> Each price was divided by its bag size and turned into US dollars per 100 g. Pages that do not state the bag size have no price here.</li>
+   </ol>
+   <h2>Reading the prices</h2>
+   <p><b>Shop prices</b> use the bag closest to 250 g and exchange rates of <span id="fxd"></span>. The original price and bag size stay next to it. Shops in Europe, the UK and Australia usually include sales tax, and shops in the US and Canada usually do not. Shipping is never included. A sold out coffee keeps the last price its page showed, which may be a few years old.</p>
+   <p><b>A roaster’s typical price</b> is the middle price of its single origin coffees for sale, in bags of 100 to 400 g, without decaf. It needs at least 3 coffees.</p>
+   <p><b>Green coffee prices</b> are what was paid for the unroasted beans, shown only where someone published them. FOB is the price at the port of export. Farmgate is what the producer received. An auction price is for a prize lot and is usually far above normal. They are not adjusted for inflation.</p>
    <p><b>Do not read the gap as profit.</b> Coffee loses weight when roasted, and shipping, import, wages, packaging and tax come out of the shop price.</p>
-   <p><b>Elevation.</b> The growing elevation that a roaster or catalogue published for that producer. The land height view is satellite and survey data for the ground itself. It does not tell you the height of a particular farm.</p>
-  </details>
-  <details class="txt"><summary>Coverage and what is missing</summary>
+   <h2>What is missing or uncertain</h2>
    <p id="miss"></p>
-   <table class="gt"><thead><tr><th>Roaster country</th><th class="n">Roasters</th><th class="n">With prices</th><th class="n">Links</th></tr></thead><tbody id="cov"></tbody></table>
-   <p class="soft">This page is an independent project and is not connected with any roaster, farm or organisation named here. The source data was matched and shortened for this map. Place names: <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Map shapes and colors: <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Map software: <a href="https://maplibre.org/">MapLibre</a>. Land height: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles by Mapzen</a>, from SRTM and GMTED2010 (courtesy of the U.S. Geological Survey) and ETOPO1 (NOAA). Exchange rates: European Central Bank reference rates, with other central banks for currencies it does not list, through <a href="https://frankfurter.dev/">Frankfurter</a>.</p>
-  </details>
+   <p>The matching was automatic and only a sample was checked, so expect some mistakes. Each roaster entry says which source it came from, and shop listings, auctions and price reports link to the original page.</p>
+   <details><summary>Roasters by country</summary>
+    <table class="gt"><thead><tr><th>Roaster country</th><th class="n">Roasters</th><th class="n">With prices</th><th class="n">Links</th></tr></thead><tbody id="cov"></tbody></table>
+   </details>
+   <h2>Credits</h2>
+   <p>Place names: <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Map shapes and colors: <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Map software: <a href="https://maplibre.org/">MapLibre</a>. Land height: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles by Mapzen</a>, from SRTM and GMTED2010 (courtesy of the U.S. Geological Survey) and ETOPO1 (NOAA). Exchange rates: European Central Bank reference rates, with other central banks for currencies it does not list, through <a href="https://frankfurter.dev/">Frankfurter</a>.</p>
+   <p>The Land height view shows the ground itself, from satellite and survey data. It does not tell you the height of a particular farm.</p>
+   <p>This is an independent project and is not connected with any roaster, farm or organisation named here. The source data was matched and shortened for this map.</p>
+  </div>
  </div>
  <div id="detail" hidden></div>
 </aside>
@@ -185,8 +202,9 @@ const rowR=(r,n)=>`<li><button class="row r" data-r="${r.i}"><b>${esc(r[0])}</b>
 const place=p=>{const a=p[5].split(',')[0].trim();return (flat(a)===flat(cn(p[4]))?'':a+', ')+cn(p[4])};
 function home(){
  const q=flat($('q').value.trim()),hit=s=>q.split(/\s+/).every(w=>s.includes(w));let h='';
- $('fp').hidden=$('nowl').hidden=S.tab!=='p';$('fr').hidden=S.tab!=='r';
+ const inf=S.tab==='i';$('fp').hidden=$('nowl').hidden=S.tab!=='p';$('fr').hidden=S.tab!=='r';$('info').hidden=!inf;$('q').hidden=$('list').hidden=inf;
  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===S.tab);
+ if(inf)return;
  if(S.tab==='r'){
   let a=R.filter(r=>r.p.length&&(!S.rcc||r[2]===S.rcc)&&(q.length<2||hit(r.s)));
   a=S.rsort==='n'?a.sort((x,y)=>y.p.length-x.p.length):a.filter(r=>r[7]&&r[7][1]>=5).sort((x,y)=>S.rsort==='c'?x[7][0]-y[7][0]:y[7][0]-x[7][0]);
@@ -268,8 +286,8 @@ function openR(r,move=true){
  repaint();if(move&&ends.length)fit(ends);$('wide').onclick=()=>fit(ends)}
 let own='',listTop=0;
 function show(h){if(!$('home').hidden)listTop=$('panel').scrollTop;$('home').hidden=true;$('detail').hidden=false;$('panel').scrollTop=0;$('back').onclick=close;own=h;if(location.hash.slice(1)!==h)location.hash=h;$('detail').querySelector('h2').focus({preventScroll:true})}
-function close(){sel=null;$('home').hidden=false;$('detail').hidden=true;map.getSource('lines').setData(none);map.getSource('pick').setData(none);repaint();home();$('panel').scrollTop=listTop;own='';if(location.hash)location.hash='map'}
-function route(){const h=location.hash.slice(1);if(h===own)return;if(!h||h==='map'){if(sel)close();return}
+function close(){sel=null;$('home').hidden=false;$('detail').hidden=true;map.getSource('lines').setData(none);map.getSource('pick').setData(none);repaint();home();$('panel').scrollTop=listTop;own=S.tab==='i'?'info':'';if(location.hash)location.hash=own||'map'}
+function route(){const h=location.hash.slice(1);if(h===own)return;if(!h||h==='map'||h==='info'){if(sel)close();const t=h==='info'?'i':S.tab==='i'?'p':S.tab;if(t!==S.tab){S.tab=t;home();$('panel').scrollTop=0}own=h==='info'?h:'';if(own&&location.hash!=='#info')location.hash='info';return}
  const r=R.find(r=>r.h===h);if(r){openR(r);return}const p=P.find(p=>p[0]===h);if(p)openP(p)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-p],[data-r],#more');if(!b)return;if(b.id==='more'){more+=60;home();return}b.dataset.p!=null?openP(P[b.dataset.p]):openR(R[b.dataset.r])});
@@ -288,12 +306,15 @@ async function load(n){const r=await fetch(n+'.json');if(!r.ok)throw Error(n);co
  const oc=group(P,p=>p[4]);$('origin').insertAdjacentHTML('beforeend',oc.map(([c,a])=>[cn(c),c,a.length]).sort((a,b)=>a[0].localeCompare(b[0])).map(o=>`<option value="${esc(o[1])}">${esc(o[0])} (${o[2]})</option>`).join(''));
  const rc=new Set(R.map(r=>r[2]).filter(Boolean)).size,nl=P.reduce((s,p)=>s+p[10].length,0);
  $('count').textContent=`${n1(P.length,'producer')} in ${oc.length} countries, linked to ${n1(R.length,'roaster')} in ${rc}. Tap a dot to see its roasters, elevation and prices.`;
- $('cover').textContent=`${n1(nl,'link')} between ${n1(P.length,'producer')} and ${n1(R.length,'roaster')}. Every link comes from one of four kinds of source, shown under each roaster.`;
- $('fxd').textContent=META.fx+' 2026';
+ $('cover').textContent=`It holds ${n1(nl,'link')} between ${n1(P.length,'producer')} and ${n1(R.length,'roaster')}. Each roaster entry shows its source.`;
+ const by={s:0,f:0,a:0,r:0},pc=[0,0,0,0,0];for(const p of P){pc[p[8]]++;for(const l of p[10])for(const k of new Set(l[1].map(e=>e[0])))by[k]++}
+ $('srcs').innerHTML=[['s','Online shops'],['f','Firstbloom Data'],['a','Cup of Excellence auctions'],['r','Price reports']].map(([k,t])=>`<div><span>${t}</span><b class="pr">${m0(by[k])}</b><u style="width:${by[k]/by.s*100}%"></u></div>`).join('');
+ $('precs').textContent=`${m0(pc[0]+pc[1])} producers are placed near a town, ${m0(pc[2])} by district, and ${m0(pc[3])} only by region. Those last ones are the paler red dots. The other ${m0(pc[4])} have no published region and are only in the lists.`;
+ $('fxd').textContent=META.fx;
  const gc=group(R.filter(r=>r.p.length),r=>r[2]);$('rcc').insertAdjacentHTML('beforeend',gc.filter(g=>g[0]).map(([c,a])=>[cn(c),c,a.length]).sort((a,b)=>a[0].localeCompare(b[0])).map(o=>`<option value="${esc(o[1])}">${esc(o[0])} (${o[2]})</option>`).join(''));
  $('cov').innerHTML=gc.map(([c,a])=>`<tr><td>${esc(c?cn(c):'Country not confirmed')}</td><td class="n">${a.length}</td><td class="n">${a.filter(r=>r[7]).length}</td><td class="n">${m0(a.reduce((s,r)=>s+r.p.length,0))}</td></tr>`).join('');
  const c=k=>m0(P.filter(k).length);
- $('miss').textContent=`About ${m0(META.found)} roaster websites were checked, and coffees could be read from ${m0(META.shops)} shops. The rest had closed, block automated reading, need a browser to load, or sell only blends. Of ${m0(META.items)} single country coffees read, ${m0(META.unnamed)} name no farm or producer, so they are not here. Elevation is published for ${c(p=>p[11])} of ${m0(P.length)} producers, a shop price for ${c(p=>p.m)}, and a green coffee price for ${c(p=>p[10].some(l=>l[1].some(e=>e[7])))}. ${c(p=>p[6]==null)} producers have no published region and are only in the lists. China, Korea, Japan, Brazil and the Middle East have many more roasters than this shows, because their shops often run on platforms that cannot be read. A producer with one roaster here may have many more, and some may appear twice under different spellings.`;
+ $('miss').textContent=`About ${m0(META.found)} roaster websites were checked, and coffees could be read from ${m0(META.shops)} shops. The rest had closed, block automated reading, need a browser to load, or sell only blends. Of ${m0(META.items)} single country coffees read, ${m0(META.unnamed)} name no farm or producer, so they are not here. Elevation is published for ${c(p=>p[11])} of ${m0(P.length)} producers, a shop price for ${c(p=>p.m)}, and a green coffee price for ${c(p=>p[10].some(l=>l[1].some(e=>e[7])))}. China, Korea, Japan, Brazil and the Middle East have many more roasters than this shows, because their shops often run on platforms that cannot be read. A producer with one roaster here may have many more, and some may appear twice under different spellings.`;
  await document.fonts.load('500 14px Figtree').catch(()=>{});
  const src=d=>({type:'geojson',data:d});
  map=new maplibregl.Map({container:'map',bounds:WORLD,fitBoundsOptions:{padding:10},minZoom:-.6,maxZoom:12,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:{compact:false,customAttribution:'GeoNames, Natural Earth, Mapzen'},
@@ -318,7 +339,7 @@ async function load(n){const r=await fetch(n+'.json');if(!r.ok)throw Error(n);co
  $('origin').onchange=e=>{S.origin=e.target.value;more=40;refresh();if(S.origin&&vis.some(p=>p[6]!=null))fit(vis.filter(p=>p[6]!=null).map(p=>[p[7],p[6]]),7);else if(!S.origin)$('world').click()};
  $('elev').onchange=e=>{S.elev=e.target.value;more=40;refresh()};$('sort').onchange=e=>{S.sort=e.target.value;more=40;refresh()};
  $('rcc').onchange=e=>{S.rcc=e.target.value;more=40;home()};$('rsort').onchange=e=>{S.rsort=e.target.value;more=40;home()};
- for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{S.tab=b.dataset.tab;more=40;home()};
+ for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{S.tab=b.dataset.tab;more=40;home();$('panel').scrollTop=0;own=S.tab==='i'?'info':'';if(location.hash.slice(1)!==own)location.hash=own||'map'};
  $('hb').onclick=()=>height(!S.ht);
  $('min').onchange=e=>{S.min=+e.target.value;more=40;refresh()};$('now').onchange=e=>{S.now=e.target.checked;more=40;refresh()};
 })().catch(e=>{console.error(e);$('load').innerHTML='<b>The map could not load.</b><span>Reload the page to try again.</span>'});
