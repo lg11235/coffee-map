@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coffee farms and roasters</title>
+<meta name="description" content="A world map of specialty coffee farms and the roasters that sell their beans, with growing elevation and prices in US dollars.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Coffee farms and roasters">
+<meta property="og:description" content="A world map of specialty coffee farms and the roasters that sell their beans, with growing elevation and prices in US dollars.">
+<meta property="og:url" content="https://lg11235.github.io/coffee-map/">
+<meta property="og:image" content="https://lg11235.github.io/coffee-map/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a9cfe6'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23d3222a' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf7,#21171c);--ink:light-dark(#33202a,#f5e9e6);--soft:light-dark(#735c66,#c3aab0);--line:light-dark(#ecdcd8,#43313a);--tint:light-dark(#f7e9e5,#33242c);
+--sea:#a9cfe6;--cherry:light-dark(#c4232b,#ff7d78);--teal:light-dark(#234a86,#9dbcf0);--dot:#d3222a;--ros:#1f3f7a;--on:light-dark(#fff,#21171c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(300px,400px)}
+#stage{position:relative;background:var(--sea);overflow:hidden}
+#map{position:absolute;inset:0;font:inherit}
+aside{overflow-y:auto;overscroll-behavior:contain;padding:22px 20px 32px;border-left:1px solid var(--line)}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:30px}h2{font-size:27px;overflow-wrap:anywhere}
+h3{font-size:15px;font-weight:600;margin:20px 0 2px;display:flex;justify-content:space-between;gap:8px;color:var(--soft)}
+p{margin:8px 0}
+.soft{color:var(--soft)}small,.small{font-size:14px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 14px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input[type=search],select{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--tint);padding:0 12px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+label.now{display:flex;align-items:center;gap:10px;min-height:44px}
+label.now input{width:20px;height:20px;accent-color:var(--teal)}
+ul{list-style:none;margin:0;padding:0}
+li+li{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;min-height:56px;padding:8px 0;border:0;border-radius:0;background:none;text-align:left}
+.row b{font-weight:600;overflow-wrap:anywhere}.row span{grid-column:1;font-size:14px;color:var(--soft)}
+.row i{grid-area:1/2/3/3;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;color:var(--cherry);min-width:28px;text-align:right}
+.row.r i,.row.r b{color:var(--teal)}
+@media(hover:hover){.row:hover b{text-decoration:underline}button:hover{border-color:var(--soft)}}
+.ev{font-size:14px;padding:0 0 10px;color:var(--soft)}.ev div{padding:2px 0;overflow-wrap:anywhere}.ev a,.txt a{color:var(--teal)}
+.big{font-size:18px;margin:14px 0 4px}.big b{color:var(--cherry)}.big.r b{color:var(--teal)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tool{position:absolute;display:flex;z-index:2}
+#zoom{right:12px;top:12px;flex-direction:column;gap:6px}#zoom button{width:44px;padding:0;font-size:22px;line-height:1}#zoom #world{font-size:13px}
+#key{left:12px;bottom:28px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;background:color-mix(in srgb,var(--bg) 88%,transparent);padding:6px 10px;border-radius:8px;max-width:calc(100% - 24px);pointer-events:none}
+#key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--dot);border:2px solid var(--dot);box-sizing:border-box}
+#key .o::before{background:#f59a94}#key .t::before{background:var(--ros);border-color:light-dark(var(--ros),#9dbcf0)}h2:focus{outline:0}
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;z-index:3;background:var(--sea);color:#1d2c38;padding:20px;text-align:center}
+#load progress{width:220px;accent-color:var(--cherry)}
+#tip{position:absolute;z-index:4;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:5px 9px;border-radius:7px;max-width:260px;transform:translate(-50%,calc(-100% - 12px))}
+details{margin-top:26px;border-top:1px solid var(--line)}summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--soft)}details[open] summary::after{content:"–"}
+.seg{display:flex;gap:4px;background:var(--tint);border-radius:12px;padding:4px;margin:14px 0 10px}.seg button{flex:1;border:0;background:none;color:var(--soft);font-weight:600;min-height:40px}.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+.wide1{grid-column:1/-1}
+.pr{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.box{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}.box h3{margin:0 0 2px;font-size:17px;color:var(--ink)}
+.bars{display:grid;gap:9px;margin:12px 0 4px}.bars div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}.bars span{overflow-wrap:anywhere}.bars u{grid-column:1/3;height:8px;border-radius:0 4px 4px 0;background:var(--teal);text-decoration:none;min-width:3px}.bars .off u{opacity:.35}
+.gt{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.gt td,.gt th{padding:7px 8px 7px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}.gt th{color:var(--soft);border:0}.gt td:last-child,.gt th:last-child{padding-right:0}.gt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scale{position:relative;height:34px;margin:12px 0 2px}.scale s{position:absolute;left:0;right:0;top:8px;height:8px;border-radius:4px;background:var(--tint)}.scale u{position:absolute;top:8px;height:8px;min-width:8px;border-radius:4px;background:var(--cherry)}.scale.r u{background:var(--teal)}.scale em{position:absolute;top:3px;width:2px;height:18px;background:var(--ink)}.scale i{position:absolute;top:19px;font-style:normal;font-size:12px;color:var(--soft);transform:translateX(-50%);white-space:nowrap}.scale i:first-of-type{transform:none}.scale i:last-of-type{transform:translateX(-100%)}
+#ht{left:12px;top:12px}#ht button{font-size:14px;font-weight:600;padding:0 12px}#ht button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#hk{left:12px;bottom:66px;display:block;width:250px;font-size:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);padding:7px 10px 5px;border-radius:8px;pointer-events:none}#hk s{display:block;height:9px;border-radius:3px;background:linear-gradient(90deg,#cfe0c0,#ecebc4 32%,#eeddaa 48%,#dfc08a 64%,#c79f70 80%,#a9805c)}#hk div{display:flex;justify-content:space-between;margin-top:2px;font-variant-numeric:tabular-nums}
+.maplibregl-ctrl-attrib{font-size:11px;background:none!important}
+@media(max-width:640px){body{grid-template:47dvh minmax(0,1fr)/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);padding:16px 16px 40px}h1{font-size:26px}h2{font-size:24px}#key{bottom:8px;left:8px;font-size:13px}#hk{left:8px;bottom:46px}.maplibregl-ctrl-attrib{display:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="map" role="application" aria-label="World map of coffee producers"></div>
+ <div id="zoom" class="tool"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="world" aria-label="Show the whole world">All</button></div>
+ <div id="ht" class="tool"><button id="hb" aria-pressed="false">Land height</button></div>
+ <div id="hk" class="tool" hidden><s></s><div><span>0</span><span>500</span><span>1,000</span><span>1,500</span><span>2,000</span><span>2,500 m</span></div></div>
+ <div id="key" class="tool"><span>Producer</span><span class="o">Only region known</span><span class="t">Roaster</span></div>
+ <div id="load"><b>Loading the map</b><progress id="bar" max="100" value="0" aria-label="Loading"></progress><span id="msg" class="small"></span></div>
+ <div id="tip" hidden></div>
+</div>
+<aside id="panel">
+ <div id="home">
+  <h1>Coffee farms and the roasters who sell them</h1>
+  <p class="soft" id="count">Zoom into a region, choose a producer, and see every roaster found so far.</p>
+  <input type="search" id="q" placeholder="Search a farm, producer or roaster" aria-label="Search a farm, producer or roaster" autocomplete="off">
+  <div class="seg" role="group" aria-label="What to list"><button data-tab="p" aria-pressed="true">Producers</button><button data-tab="r" aria-pressed="false">Roasters</button></div>
+  <div class="filters" id="fp">
+   <select id="origin" aria-label="Growing country"><option value="">All countries</option></select>
+   <select id="min" aria-label="Number of roasters"><option value="1">Any roasters</option><option value="2">2+ roasters</option><option value="4">4+ roasters</option><option value="8">8+ roasters</option></select>
+   <select id="elev" aria-label="Growing elevation"><option value="">Any elevation</option><option value="0-1200">Below 1,200 m</option><option value="1200-1500">1,200 to 1,500 m</option><option value="1500-1800">1,500 to 1,800 m</option><option value="1800-2100">1,800 to 2,100 m</option><option value="2100-9999">Above 2,100 m</option></select>
+   <select id="sort" aria-label="Sort producers"><option value="n">Most roasters</option><option value="e">Highest grown</option><option value="d">Most expensive</option><option value="c">Least expensive</option></select>
+  </div>
+  <div class="filters" id="fr" hidden>
+   <select id="rcc" aria-label="Roaster country"><option value="">All countries</option></select>
+   <select id="rsort" aria-label="Sort roasters"><option value="n">Most producers</option><option value="c">Least expensive</option><option value="d">Most expensive</option></select>
+  </div>
+  <label class="now" id="nowl"><input type="checkbox" id="now"> Only coffees for sale now</label>
+  <div id="list"></div>
+  <details class="txt"><summary>Where this comes from</summary>
+   <p id="cover"></p>
+   <p><b>Shop listing.</b> Read from the roaster's own online shop on 28 December 2026, where the page names the producer. Sold out coffees that are still listed are kept and marked.</p>
+   <p><b>Sold earlier.</b> <a href="https://github.com/alexcaza/firstbloom-data">Firstbloom Data</a> by Alex Caza (CC BY 4.0), a catalogue of coffees roasters sold up to early 2021. It leans towards Canada and the US.</p>
+   <p><b>Bought at auction.</b> <a href="https://allianceforcoffeeexcellence.org/">Cup of Excellence</a> results, 1999 to 2026, where the named buyer is a recognised roaster.</p>
+   <p><b>Price report.</b> Green coffee reports published by Counter Culture, Tim Wendelboe, Heart, Metric, and Hoppenworth &amp; Ploch.</p>
+   <p><b>Locations.</b> Sources give a town, district or region, not coordinates. Each dot sits near that place, and dots that share a place are spread apart so they can be tapped. A paler red dot means only the region is known.</p>
+  </details>
+  <details class="txt"><summary>How prices and elevation work</summary>
+   <p><b>Shop prices.</b> The bag closest to 250 g, turned into US dollars per 100 g at exchange rates of <span id="fxd"></span>. The original price and bag size stay next to it. Shops in Europe, the UK and Australia usually include sales tax, and shops in the US and Canada usually do not. Shipping is never included. A sold out coffee keeps the last price its page showed, which may be a few years old.</p>
+   <p><b>Green coffee prices.</b> Shown only where someone published them, with the type and year. FOB is the price at the port of export. Farmgate is what the producer received. An auction price is for a prize lot and is usually far above normal. They are not adjusted for inflation.</p>
+   <p><b>Do not read the gap as profit.</b> Coffee loses weight when roasted, and shipping, import, wages, packaging and tax come out of the shop price.</p>
+   <p><b>Elevation.</b> The growing elevation that a roaster or catalogue published for that producer. The land height view is satellite and survey data for the ground itself. It does not tell you the height of a particular farm.</p>
+  </details>
+  <details class="txt"><summary>Coverage and what is missing</summary>
+   <p id="miss"></p>
+   <table class="gt"><thead><tr><th>Roaster country</th><th class="n">Roasters</th><th class="n">With prices</th><th class="n">Links</th></tr></thead><tbody id="cov"></tbody></table>
+   <p class="soft">This page is an independent project and is not connected with any roaster, farm or organisation named here. The source data was matched and shortened for this map. Place names: <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Map shapes and colors: <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Map software: <a href="https://maplibre.org/">MapLibre</a>. Land height: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles by Mapzen</a>, from SRTM and GMTED2010 (courtesy of the U.S. Geological Survey) and ETOPO1 (NOAA). Exchange rates: European Central Bank reference rates, with other central banks for currencies it does not list, through <a href="https://frankfurter.dev/">Frankfurter</a>.</p>
+  </details>
+ </div>
+ <div id="detail" hidden></div>
+</aside>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const names=new Intl.DisplayNames(['en'],{type:'region'}),cn=c=>{try{return c?names.of(c):'Location not confirmed'}catch{return c}};
+const KIND={f:'Farm',w:'Washing station',c:'Cooperative',p:'Producer'};
+const web=u=>/^https?:\/\//.test(u)?u:'';
+const n1=(n,w)=>n.toLocaleString('en')+' '+w+(n===1?'':'s');
+let P=[],R=[],META={},map,sel=null,more=40,mid=0;
+const S={origin:'',min:1,now:false,elev:'',sort:'n',tab:'p',rcc:'',rsort:'n',ht:false};
+const m0=n=>n.toLocaleString('en'),usd=x=>'$'+(x<100?x.toFixed(2):Math.round(x).toLocaleString('en')),money=(a,c)=>{try{return new Intl.NumberFormat('en',{style:'currency',currency:c,maximumFractionDigits:a%1?2:0}).format(a)}catch{return a+' '+c}};
+const med=a=>{a=[...a].sort((x,y)=>x-y);const h=a.length>>1;return a.length?a.length%2?a[h]:(a[h-1]+a[h])/2:0};
+
+const css=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
+const C={sea:'#a9cfe6',land:'#e4e6cf',line:'#8d8a7c',water:'#8dbdda',txt:'#2f3a36',halo:'#fbfaf2',dot:'#d3222a',pale:'#f59a94',edge:'#fff',ros:'#1f3f7a'};
+const FONT=['Figtree','sans-serif'];
+const none={type:'FeatureCollection',features:[]};
+
+const HT={'height-world':[-180,85.05113,180,-85.05113],'height-americas':[-119.0039,25.00597,-33.00293,-27.00041],'height-africa':[-15.99609,21.00247,52.99805,-27.00041],'height-asia':[70.00488,30.99645,158.00537,-14.0087]};
+const img=(f,b)=>({type:'image',url:new URL(f,document.baseURI).href,coordinates:[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]]});
+function height(on){S.ht=on;$('hb').setAttribute('aria-pressed',on);$('hk').hidden=!on;for(const k in HT){if(on&&!map.getSource(k)){map.addSource(k,img(k+'.webp',HT[k]));map.addLayer(layers().find(l=>l.id===k),'ocean')}if(map.getLayer(k))map.setLayoutProperty(k,'visibility',on?'visible':'none')}}
+function layers(){const c=C,size=['interpolate',['linear'],['zoom'],1,['+',1.1,['*',.55,['sqrt',['get','n']]]],5,['+',2,['*',1.5,['sqrt',['get','n']]]],9,['+',4.6,['*',2,['sqrt',['get','n']]]]];
+ const dim=sel?.t?.length?.18:1, region=['==',['get','x'],3];
+ return [
+ {id:'sea',type:'background',paint:{'background-color':c.sea}},
+ {id:'land',type:'fill',source:'land',paint:{'fill-color':c.land}},
+ {id:'growland',type:'fill',source:'growers',paint:{'fill-color':c.land}},
+ {id:'terrain',type:'raster',source:'terrain',paint:{'raster-opacity':1,'raster-fade-duration':0}},
+ ...Object.keys(HT).map(k=>({id:k,type:'raster',source:k,layout:{visibility:S.ht?'visible':'none'},paint:{'raster-opacity':1,'raster-fade-duration':0}})),
+ {id:'ocean',type:'fill',source:'sea',paint:{'fill-color':c.sea}},
+ {id:'landline',type:'line',source:'land',paint:{'line-color':c.line,'line-width':['interpolate',['linear'],['zoom'],1,.4,6,1.2],'line-opacity':.7}},
+ {id:'rivers',type:'line',source:'rivers',minzoom:4.5,paint:{'line-color':c.water,'line-width':['interpolate',['linear'],['zoom'],4.5,.4,9,1.6]}},
+ {id:'lakes',type:'fill',source:'lakes',paint:{'fill-color':c.sea,'fill-outline-color':c.water}},
+ {id:'regions',type:'line',source:'regions',minzoom:4,paint:{'line-color':c.line,'line-width':.8,'line-dasharray':[3,2]}},
+ {id:'borders',type:'line',source:'growers',paint:{'line-color':c.line,'line-width':['interpolate',['linear'],['zoom'],1,.6,6,1.6]}},
+ {id:'lines',type:'line',source:'lines',layout:{'line-cap':'round'},paint:{'line-color':c.ros,'line-width':1.6,'line-opacity':.55}},
+ {id:'dots',type:'circle',source:'prod',layout:{'circle-sort-key':['get','n']},paint:{'circle-radius':size,
+  'circle-color':['case',region,c.pale,c.dot],'circle-stroke-color':['case',region,c.dot,c.edge],'circle-stroke-width':['interpolate',['linear'],['zoom'],2,['case',region,.6,.2],7,['case',region,1.2,1]],
+  'circle-opacity':.9*dim,'circle-stroke-opacity':dim}},
+ {id:'cnames',type:'symbol',source:'cnames',minzoom:.9,maxzoom:5.2,filter:['any',['==',['get','p'],1],['>=',['zoom'],3]],layout:{'text-field':['get','n'],'text-font':FONT,'text-size':['interpolate',['linear'],['zoom'],2,11,5,15],'text-max-width':7,'symbol-sort-key':['get','s']},paint:{'text-color':c.txt,'text-halo-color':c.halo,'text-halo-width':1.4,'text-opacity':['case',['==',['get','p'],1],.95,.6]}},
+ {id:'rnames',type:'symbol',source:'rnames',minzoom:5.2,maxzoom:8.6,layout:{'text-field':['get','n'],'text-font':FONT,'text-size':13,'text-max-width':7},paint:{'text-color':c.txt,'text-halo-color':c.halo,'text-halo-width':1.4,'text-opacity':.7}},
+ {id:'towns',type:'symbol',source:'towns',minzoom:5.5,filter:['<=',['get','k'],['step',['zoom'],0,6.2,1,7.4,2,8.6,3]],layout:{'text-field':['get','n'],'text-font':FONT,'text-size':12,'symbol-sort-key':['get','k'],'text-padding':6},paint:{'text-color':c.txt,'text-halo-color':c.halo,'text-halo-width':1.3}},
+ {id:'pick',type:'circle',source:'pick',paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,['match',['get','t'],'p',sel?.t==='r'?3.5:9,sel?.t==='r'?9:4.5],7,['match',['get','t'],'p',9,8]],'circle-color':['match',['get','t'],'p',c.dot,c.ros],'circle-stroke-color':c.edge,'circle-stroke-width':2}},
+ {id:'dnames',type:'symbol',source:'prod',minzoom:7.6,layout:{'text-field':['get','name'],'text-font':FONT,'text-size':13,'text-anchor':'top','text-offset':[0,.8],'text-max-width':9,'symbol-sort-key':['-',0,['get','n']]},paint:{'text-color':c.dot,'text-halo-color':c.halo,'text-halo-width':1.6,'text-opacity':sel?.35:1}},
+ {id:'pnames',type:'symbol',source:'pick',layout:{'text-field':['get','name'],'text-font':FONT,'text-size':['match',['get','t'],'p',15,13],'text-anchor':'top','text-offset':[0,.8],'text-max-width':9,'symbol-sort-key':['match',['get','t'],'p',0,1]},paint:{'text-color':['match',['get','t'],'p',c.dot,c.ros],'text-halo-color':c.halo,'text-halo-width':1.8}}
+]}
+function repaint(){for(const l of layers())if(map.getLayer(l.id))for(const k in l.paint)map.setPaintProperty(l.id,k,l.paint[k])}
+
+const links=p=>S.now?p[10].filter(l=>l[1].some(e=>e[0]==='s'&&e[6])):p[10];
+const inE=p=>{if(!S.elev)return true;if(!p[11])return false;const[a,b]=S.elev.split('-');return p[11][2]>=+a&&p[11][2]<+b};
+const shown=()=>{const v=P.filter(p=>(!S.origin||p[4]===S.origin)&&links(p).length>=S.min&&inE(p));
+ if(S.sort==='e')return v.filter(p=>p[11]).sort((a,b)=>b[11][2]-a[11][2]);
+ if(S.sort==='d'||S.sort==='c')return v.filter(p=>p.m).sort((a,b)=>S.sort==='d'?b.m-a.m:a.m-b.m);
+ return v};
+let vis=[];
+function refresh(){vis=shown();map.getSource('prod').setData({type:'FeatureCollection',features:vis.filter(p=>p[6]!=null).map(p=>({type:'Feature',properties:{i:p.i,n:links(p).length,x:p[8],name:p[1]},geometry:{type:'Point',coordinates:[p[7],p[6]]}}))});home()}
+
+const ele=p=>p[11]?(p[11][0]===p[11][1]?m0(p[11][0]):m0(p[11][0])+' to '+m0(p[11][1]))+' m':'';
+const rowP=(p,n)=>`<li><button class="row" data-p="${p.i}"><b>${esc(p[1])}</b><span>${esc([p[3],place(p)].filter(Boolean).join(' · '))}${p[11]||p.m?`<br>${[ele(p),p.m?usd(p.m)+' per 100 g':''].filter(Boolean).join(' · ')}`:''}</span><i>${n??links(p).length}</i></button></li>`;
+const rowR=(r,n)=>`<li><button class="row r" data-r="${r.i}"><b>${esc(r[0])}</b><span>${esc([r[1],cn(r[2])].filter(Boolean).join(', '))}${r[7]?`<br>${usd(r[7][0])} per 100 g, middle of ${r[7][1]} coffees`:''}</span><i>${n??r.p.length}</i></button></li>`;
+const place=p=>{const a=p[5].split(',')[0].trim();return (flat(a)===flat(cn(p[4]))?'':a+', ')+cn(p[4])};
+function home(){
+ const q=flat($('q').value.trim()),hit=s=>q.split(/\s+/).every(w=>s.includes(w));let h='';
+ $('fp').hidden=$('nowl').hidden=S.tab!=='p';$('fr').hidden=S.tab!=='r';
+ for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===S.tab);
+ if(S.tab==='r'){
+  let a=R.filter(r=>r.p.length&&(!S.rcc||r[2]===S.rcc)&&(q.length<2||hit(r.s)));
+  a=S.rsort==='n'?a.sort((x,y)=>y.p.length-x.p.length):a.filter(r=>r[7]&&r[7][1]>=5).sort((x,y)=>S.rsort==='c'?x[7][0]-y[7][0]:y[7][0]-x[7][0]);
+  const pr=a.filter(r=>r[7]);
+  h=(pr.length>4?`<p class="small soft">Half of these roasters charge under ${usd(med(pr.map(r=>r[7][0])))} per 100 g for single origin coffee.${S.rsort==='n'?'':' Only roasters with at least 5 priced coffees are ranked.'}</p>`:'')
+   +(a.length?`<h3><span>${n1(a.length,'roaster')}</span><span>Producers</span></h3><ul>${a.slice(0,more).map(r=>rowR(r)).join('')}</ul>${a.length>more?'<button id="more">Show more</button>':''}`:'<p class="soft">No roasters match.</p>');
+ }else if(q.length>1){
+  const rs=R.filter(r=>r.p.length&&hit(r.s)).sort((a,b)=>b.p.length-a.p.length),ps=vis.filter(p=>hit(p.s));
+  h=(rs.length?`<h3><span>Roasters</span><span>Producers</span></h3><ul>${rs.slice(0,8).map(r=>rowR(r)).join('')}</ul>`:'')
+   +(ps.length?`<h3><span>${n1(ps.length,'producer')}</span><span>Roasters</span></h3><ul>${ps.slice(0,more).map(p=>rowP(p)).join('')}</ul>`:'')
+   +(rs.length||ps.length?'':`<p class="soft">Nothing matches “${esc($('q').value)}” with these filters.</p>`);
+  if(ps.length>more)h+='<button id="more">Show more</button>';
+ }else{
+  const b=map.getBounds(),inb=vis.filter(p=>p[6]!=null&&b.contains([p[7],p[6]])),off=S.origin?vis.filter(p=>p[6]==null):[];
+  h=inb.length?`<h3><span>${n1(inb.length,'producer')} on the map</span><span>Roasters</span></h3><ul>${inb.slice(0,more).map(p=>rowP(p)).join('')}</ul>${inb.length>more?'<button id="more">Show more</button>':''}`
+   :`<p class="soft">No producers here with these filters. Zoom out or move the map.</p>`;
+  if(off.length)h+=`<details><summary>${n1(off.length,'producer')} with no published region</summary><ul>${off.slice(0,150).map(p=>rowP(p)).join('')}</ul></details>`;
+ }
+ $('list').innerHTML=h;
+}
+
+function arc(a,b){ // great circle, kept continuous across the date line
+ const r=Math.PI/180,v=([x,y])=>[Math.cos(y*r)*Math.cos(x*r),Math.cos(y*r)*Math.sin(x*r),Math.sin(y*r)],A=v(a),B=v(b),d=Math.acos(Math.min(1,Math.max(-1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])));
+ if(d<1e-4)return[a,b];const o=[];let last=a[0];
+ for(let i=0;i<=48;i++){const t=i/48,k=Math.sin((1-t)*d)/Math.sin(d),m=Math.sin(t*d)/Math.sin(d),x=A.map((q,j)=>k*q+m*B[j]);let lo=Math.atan2(x[1],x[0])/r;while(lo-last>180)lo-=360;while(lo-last<-180)lo+=360;last=lo;o.push([lo,Math.atan2(x[2],Math.hypot(x[0],x[1]))/r])}
+ return o}
+const small=()=>innerWidth<=640,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fit(pts,max=9){const b=new maplibregl.LngLatBounds();pts.forEach(p=>b.extend(p));map.fitBounds(b,{padding:small()?{top:64,bottom:62,left:40,right:66}:{top:80,bottom:70,left:70,right:80},maxZoom:max,duration:still?0:1100})}
+let ends=[];
+function draw(from,to){const L=[],F=[{type:'Feature',properties:from.p,geometry:{type:'Point',coordinates:from.c}}];ends=[from.c];
+ for(const t of to){const l=arc(from.c,t.c),e=l.at(-1);ends.push(e);L.push({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:l}});F.push({type:'Feature',properties:t.p,geometry:{type:'Point',coordinates:e}})}
+ map.getSource('lines').setData({type:'FeatureCollection',features:L});map.getSource('pick').setData({type:'FeatureCollection',features:F})}
+function group(a,key){const m=new Map();for(const x of a){const k=key(x);(m.get(k)||m.set(k,[]).get(k)).push(x)}return[...m].sort((x,y)=>(!x[0])-(!y[0])||y[1].length-x[1].length)}
+const full=(u,r)=>web(u)||(u&&u[0]==='/'&&web(r[5])?r[5].replace(/\/$/,'')+u:'');
+const GK={f:'FOB',g:'Farmgate',p:'Paid by the roaster',a:'Auction'};
+const g100=g=>{const f=x=>usd(x/10);return g[1]===g[2]?f(g[1]):f(g[1])+' to '+f(g[2])},glb=g=>{const f=x=>usd(x/2.20462);return g[1]===g[2]?f(g[1]):f(g[1])+' to '+f(g[2])};
+const evid=(e,p,r)=>{const u=full(e[3],r),pr=e[4]?` <span class="pr">${usd(e[4][0])} per 100 g</span>${e[4][2]==='USD'&&e[4][3]===100?'':` (${esc(money(e[4][1],e[4][2]))} for ${m0(e[4][3])} g)`}`:'',a=u?`<a href="${esc(u)}">${esc(e[1])}</a>`:esc(e[1]);
+ return e[0]==='s'?`<div>${e[6]?'For sale':'Listed, sold out'}: ${a}${pr}</div>`:e[0]==='a'?`<div>Bought at auction: <a href="https://allianceforcoffeeexcellence.org/${esc(encodeURIComponent(e[3]))}/">Cup of Excellence ${esc(cn(p[4]))} ${e[2]||''}</a></div>`:e[0]==='r'?`<div>Bought: <a href="${esc(web(e[3]))}">price report ${e[2]||''}</a></div>`:`<div>Sold ${e[2]?'by '+e[2]:'earlier'}: ${esc(e[1])}</div>`};
+function scale(o){const w=x=>Math.max(0,Math.min(100,(x-o.a)/(o.b-o.a)*100));return`<div class="scale ${o.c||''}"><s></s><u style="left:${w(o.lo)}%;width:${w(o.hi)-w(o.lo)}%"></u>${o.m!=null?`<em style="left:${w(o.m)}%"></em>`:''}${o.t.map(t=>`<i style="left:${w(t[0])}%">${t[1]}</i>`).join('')}</div>`}
+function elevBox(p){const e=p[11];if(!e)return'<div class="box"><h3>Growing elevation</h3><p class="soft small">Nobody read here has published it.</p></div>';
+ return`<div class="box"><h3>Grown at ${ele(p)}</h3>${scale({a:0,b:2800,lo:e[0],hi:e[1],t:[[0,'0 m'],[1000,'1,000'],[2000,'2,000'],[2800,'2,800 m']]})}<p class="soft small">Published by ${n1(e[3],'roaster')}.${e[3]>1&&e[1]-e[0]>300?' Their figures differ, so this is the full span.':''}</p></div>`}
+function priceBox(p){const a=[];for(const l of p[10])for(const e of l[1])if(e[0]==='s'&&e[4])a.push([e[4],R[l[0]],e]);if(!a.length)return'';
+ a.sort((x,y)=>x[0][0]-y[0][0]);const hi=a.at(-1)[0][0],n=new Set(a.map(x=>x[1])).size,cut=a.length>14?[...a.slice(0,7),...a.slice(-7)]:a;
+ return`<div class="box"><h3>Shop price per 100 g</h3><p class="soft small">${n1(a.length,'coffee')} from ${n1(n,'roaster')}, in US dollars.${a.length>14?' The 7 lowest and 7 highest are shown.':''}${a.some(x=>!x[2][6])?' Faded bars are sold out.':''}</p><div class="bars">${cut.map(([q,r,e])=>`<div class="${e[6]?'':'off'}"><span>${esc(r[0])}</span><b class="pr">${usd(q[0])}</b><u style="width:${q[0]/hi*100}%"></u></div>`).join('')}</div></div>`}
+function greenBox(p){const a=[],s=new Set();for(const l of p[10])for(const e of l[1])if(e[7]){const g=e[7],k=g[0]==='a'?g+e[3]:g+e[2]+l[0];if(s.has(k))continue;s.add(k);a.push([g,e,R[l[0]]])}
+ if(!a.length)return'<div class="box"><h3>Paid for the green coffee</h3><p class="soft small">Not published.</p></div>';
+ const o={g:0,f:1,p:2,a:3};a.sort((x,y)=>o[x[0][0]]-o[y[0][0]]||y[1][2]-x[1][2]);
+ return`<div class="box"><h3>Paid for the green coffee</h3><table class="gt"><thead><tr><th>Type and year</th><th class="n">Per 100 g</th><th class="n">Per lb</th></tr></thead><tbody>${a.map(([g,e,r])=>{const u=e[0]==='a'?'https://allianceforcoffeeexcellence.org/'+encodeURIComponent(e[3])+'/':full(e[3],r);return`<tr><td>${GK[g[0]]} ${e[2]||''}<br><a href="${esc(u)}">${g[0]==='a'?'Cup of Excellence':esc(r[0])}</a></td><td class="n">${g100(g)}</td><td class="n">${glb(g)}</td></tr>`}).join('')}</tbody></table><p class="soft small">${a.some(x=>x[0][0]==='a')?'Auction prices are for prize lots and are usually far above normal. ':''}The different types cannot be compared directly.</p></div>`}
+const WHERE=['Mapped at a farm of this name near the stated town.','The dot is near the stated town, not the exact farm.','The dot is near the middle of the stated district, not the exact farm.','Only the region is known. The dot is near its centre, so the farm could be many kilometres away.','Nobody has published its region, so it is not on the map.'];
+
+function openP(p,move=true){
+ sel={t:'p',i:p.i};const ls=p[10],cs=new Set(ls.map(l=>R[l[0]][2]).filter(Boolean));
+ const kin=(p[12]||[]).map(i=>P[i]);
+ $('detail').innerHTML=`<button id="back">Back to the list</button><p class="soft" style="margin-top:16px">${KIND[p[2]]}, ${esc(cn(p[4]))}</p><h2 tabindex="-1">${esc(p[1])}</h2>
+ ${p[3]?`<p>${esc(p[3])}</p>`:''}<p class="soft small">${p[5]?esc(p[5])+'. ':''}${WHERE[p[8]]}</p>
+ <p class="big"><b>${n1(ls.length,'roaster')}</b>${cs.size?' in '+(cs.size===1?'1 country':cs.size+' countries'):''}</p>
+ <div class="acts">${p[6]!=null?'<button id="near">Zoom to the producer</button>':''}<button id="wide">Show all roasters</button></div>
+ ${elevBox(p)}${priceBox(p)}${greenBox(p)}
+ ${group(ls,l=>R[l[0]][2]).map(([c,a])=>`<h3><span>${esc(cn(c))}</span></h3><ul>${a.map(l=>{const r=R[l[0]];return`<li><button class="row r" data-r="${r.i}"><b>${esc(r[0])}</b><span>${esc(r[1]||(r[3]==null?'City not confirmed, so not on the map':''))}</span></button><div class="ev">${l[1].map(e=>evid(e,p,r)).join('')}</div></li>`}).join('')}</ul>`).join('')}
+ ${kin.length?`<h3><span>Other listings with the same producer name</span><span>Roasters</span></h3><ul>${kin.map(o=>rowP(o,o[10].length)).join('')}</ul>`:''}`;
+ show(p[0]);const rr=ls.map(l=>R[l[0]]).filter(r=>r[3]!=null).map(r=>({c:[r[4],r[3]],p:{t:'r',i:r.i,name:r[0]}}));
+ p[6]!=null?draw({c:[p[7],p[6]],p:{t:'p',i:p.i,name:p[1]}},rr):loose(rr);
+ repaint();if(move&&ends.length)fit(ends);
+ if(p[6]!=null)$('near').onclick=()=>map.flyTo({center:[p[7],p[6]],zoom:p[8]===3?7.5:9.5,duration:still?0:1200});$('wide').onclick=()=>fit(ends)}
+function loose(a){ends=a.map(x=>x.c);map.getSource('lines').setData(none);map.getSource('pick').setData({type:'FeatureCollection',features:a.map(x=>({type:'Feature',properties:x.p,geometry:{type:'Point',coordinates:x.c}}))})}
+function rprice(r){const q=r[7];if(!q)return'<div class="box"><h3>Shop prices</h3><p class="soft small">Too few single origin coffees with a readable price and bag size.</p></div>';
+ const hi=Math.max(16,Math.ceil(q[3]*1.15));return`<div class="box"><h3>Typically ${usd(q[0])} per 100 g</h3>${scale({c:'r',a:0,b:hi,lo:q[2],hi:q[3],m:mid,t:[[0,'$0'],[mid,'all roasters'],[hi,'$'+hi]]})}<p class="soft small">Middle of ${n1(q[1],'single origin coffee')} for sale in this shop, bags of 100 to 400 g. The bar covers the middle half of them. The line marks the middle roaster here, ${usd(mid)}.${q[4]!=='USD'?` Prices are in ${esc(q[4])}, at ${META.rates?.[q[4]]?m0(+META.rates[q[4]].toPrecision(4))+' to the dollar':'the day’s rate'}.`:''}</p></div>`}
+function openR(r,move=true){
+ sel={t:'r',i:r.i};const u=web(r[5]);
+ $('detail').innerHTML=`<button id="back">Back to the list</button><p class="soft" style="margin-top:16px">Roaster, ${esc([r[1],cn(r[2])].filter(Boolean).join(', '))}</p><h2 tabindex="-1">${esc(r[0])}</h2>
+ ${u?`<p class="txt"><a href="${esc(u)}">${esc(u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</a></p>`:''}
+ <p class="big r"></p>${rprice(r)}`;
+ const g=group(r.p,p=>p[4]);
+ $('detail').querySelector('.big').innerHTML=`<b>${n1(r.p.length,'producer')}</b> in ${g.length===1?'1 country':g.length+' countries'}`;
+ $('detail').insertAdjacentHTML('beforeend',`<div class="acts" style="margin-top:18px"><button id="wide">Show all producers</button></div>${g.map(([c,a])=>`<h3><span>${esc(cn(c))}</span></h3><ul>${a.map(p=>{const l=p[10].find(l=>l[0]===r.i);return`<li><button class="row" data-p="${p.i}"><b>${esc(p[1])}</b><span>${esc([p[3],place(p)].filter(Boolean).join(' · '))}</span></button><div class="ev">${l[1].map(e=>evid(e,p,r)+(e[7]?`<div>Green coffee, ${GK[e[7][0]]}: <span class="pr">${g100(e[7])} per 100 g</span></div>`:'')).join('')}</div></li>`}).join('')}</ul>`).join('')}`);
+ show(r.h);
+ const pp=r.p.filter(p=>p[6]!=null).map(p=>({c:[p[7],p[6]],p:{t:'p',i:p.i,name:p[1]}}));
+ r[3]!=null?draw({c:[r[4],r[3]],p:{t:'r',i:r.i,name:r[0]}},pp):loose(pp);
+ repaint();if(move&&ends.length)fit(ends);$('wide').onclick=()=>fit(ends)}
+let own='',listTop=0;
+function show(h){if(!$('home').hidden)listTop=$('panel').scrollTop;$('home').hidden=true;$('detail').hidden=false;$('panel').scrollTop=0;$('back').onclick=close;own=h;if(location.hash.slice(1)!==h)location.hash=h;$('detail').querySelector('h2').focus({preventScroll:true})}
+function close(){sel=null;$('home').hidden=false;$('detail').hidden=true;map.getSource('lines').setData(none);map.getSource('pick').setData(none);repaint();home();$('panel').scrollTop=listTop;own='';if(location.hash)location.hash='map'}
+function route(){const h=location.hash.slice(1);if(h===own)return;if(!h||h==='map'){if(sel)close();return}
+ const r=R.find(r=>r.h===h);if(r){openR(r);return}const p=P.find(p=>p[0]===h);if(p)openP(p)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p],[data-r],#more');if(!b)return;if(b.id==='more'){more+=60;home();return}b.dataset.p!=null?openP(P[b.dataset.p]):openR(R[b.dataset.r])});
+const WORLD=[[-112,-32],[152,32]];
+
+const files=['producers','roasters','meta','land','sea','country-names'],later=['growers','lakes','region-names','towns','rivers','regions'],total=3907574;
+let got=0;
+async function load(n){const r=await fetch(n+'.json');if(!r.ok)throw Error(n);const rd=r.body.getReader(),parts=[];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('bar').value=Math.min(99,got/total*100);$('msg').textContent=(got/1e6).toFixed(1)+' of '+(total/1e6).toFixed(1)+' MB'}
+ return JSON.parse(await new Blob(parts).text())}
+
+(async()=>{
+ const D=Object.fromEntries(await Promise.all(files.map(async f=>[f,await load(f)])));
+ P=D.producers;R=D.roasters;META=D.meta;R.forEach((r,i)=>{r.i=i;r.p=[];r.h='roaster-'+(flat(r[0]).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||i);r.s=flat([r[0],r[1],cn(r[2])].join(' '))});
+ P.forEach((p,i)=>{p.i=i;p.s=flat([p[1],p[3],p[5],cn(p[4])].join(' '));p[10].forEach(l=>R[l[0]].p.push(p));const pv=k=>p[10].flatMap(l=>l[1].filter(e=>e[0]==='s'&&e[4]&&(k||e[6])).map(e=>e[4][0]));p.m=med(pv(0))||med(pv(1))});
+ mid=med(R.filter(r=>r[7]&&r[7][1]>=5).map(r=>r[7][0]));
+ const oc=group(P,p=>p[4]);$('origin').insertAdjacentHTML('beforeend',oc.map(([c,a])=>[cn(c),c,a.length]).sort((a,b)=>a[0].localeCompare(b[0])).map(o=>`<option value="${esc(o[1])}">${esc(o[0])} (${o[2]})</option>`).join(''));
+ const rc=new Set(R.map(r=>r[2]).filter(Boolean)).size,nl=P.reduce((s,p)=>s+p[10].length,0);
+ $('count').textContent=`${n1(P.length,'producer')} in ${oc.length} countries, linked to ${n1(R.length,'roaster')} in ${rc}. Tap a dot to see its roasters, elevation and prices.`;
+ $('cover').textContent=`${n1(nl,'link')} between ${n1(P.length,'producer')} and ${n1(R.length,'roaster')}. Every link comes from one of four kinds of source, shown under each roaster.`;
+ $('fxd').textContent=META.fx+' 2026';
+ const gc=group(R.filter(r=>r.p.length),r=>r[2]);$('rcc').insertAdjacentHTML('beforeend',gc.filter(g=>g[0]).map(([c,a])=>[cn(c),c,a.length]).sort((a,b)=>a[0].localeCompare(b[0])).map(o=>`<option value="${esc(o[1])}">${esc(o[0])} (${o[2]})</option>`).join(''));
+ $('cov').innerHTML=gc.map(([c,a])=>`<tr><td>${esc(c?cn(c):'Country not confirmed')}</td><td class="n">${a.length}</td><td class="n">${a.filter(r=>r[7]).length}</td><td class="n">${m0(a.reduce((s,r)=>s+r.p.length,0))}</td></tr>`).join('');
+ const c=k=>m0(P.filter(k).length);
+ $('miss').textContent=`About ${m0(META.found)} roaster websites were checked, and coffees could be read from ${m0(META.shops)} shops. The rest had closed, block automated reading, need a browser to load, or sell only blends. Of ${m0(META.items)} single country coffees read, ${m0(META.unnamed)} name no farm or producer, so they are not here. Elevation is published for ${c(p=>p[11])} of ${m0(P.length)} producers, a shop price for ${c(p=>p.m)}, and a green coffee price for ${c(p=>p[10].some(l=>l[1].some(e=>e[7])))}. ${c(p=>p[6]==null)} producers have no published region and are only in the lists. China, Korea, Japan, Brazil and the Middle East have many more roasters than this shows, because their shops often run on platforms that cannot be read. A producer with one roaster here may have many more, and some may appear twice under different spellings.`;
+ await document.fonts.load('500 14px Figtree').catch(()=>{});
+ const src=d=>({type:'geojson',data:d});
+ map=new maplibregl.Map({container:'map',bounds:WORLD,fitBoundsOptions:{padding:10},minZoom:-.6,maxZoom:12,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:{compact:false,customAttribution:'GeoNames, Natural Earth, Mapzen'},
+  style:{version:8,sources:{terrain:img('terrain.webp',HT['height-world']),sea:src(D.sea),land:src(D.land),growers:src(none),regions:src(none),lakes:src(none),rivers:src(none),
+   towns:src(none),cnames:src(D['country-names']),rnames:src(none),prod:src(none),lines:src(none),pick:src(none)},layers:layers().filter(l=>!HT[l.id])}});
+ map.touchZoomRotate.disableRotation();map.keyboard.disableRotation();window.coffeeMap=map;
+ map.on('load',()=>{refresh();$('load').remove();
+  (async()=>{for(const f of later){try{const d=await(await fetch(f+'.json')).json();map.getSource(f==='region-names'?'rnames':f).setData(f==='towns'?{type:'FeatureCollection',features:d.map(t=>({type:'Feature',properties:{n:t[0],k:t[3]},geometry:{type:'Point',coordinates:[t[2],t[1]]}}))}:d)}catch(e){console.warn(f,e)}}})();
+  route();addEventListener('hashchange',route)});
+ map.on('moveend',()=>{if(!sel&&$('q').value.trim().length<2){more=40;home()}});
+ const box=(e,r)=>[[e.point.x-r,e.point.y-r],[e.point.x+r,e.point.y+r]];
+ const near=(e,r)=>{const f=map.queryRenderedFeatures(box(e,r),{layers:['pick','dots']});
+  const d=f=>{const q=map.project(f.geometry.coordinates);return Math.hypot(q.x-e.point.x,q.y-e.point.y)-(f.layer.id==='pick'?6:0)};return f.sort((a,b)=>d(a)-d(b))};
+ map.on('click',e=>{$('tip').hidden=true;const raw=map.queryRenderedFeatures(box(e,14),{layers:['pick','dots']}),f=near(e,14),z=map.getZoom();
+  if(f[0]?.layer.id==='pick'){const q=f[0].properties;q.t==='p'?openP(P[q.i]):openR(R[q.i]);return}
+  if(raw.length&&(z<4.2||z<6&&raw.length>6)&&!sel){map.easeTo({center:e.lngLat,zoom:z+2.4,duration:still?0:700});return}
+  if(f[0])openP(P[f[0].properties.i])});
+ if(matchMedia('(hover:hover)').matches)map.on('mousemove',e=>{const f=near(e,5)[0],t=$('tip');map.getCanvas().style.cursor=f?'pointer':'';t.hidden=!f;if(f){const q=f.properties,o=f.layer.id==='pick'&&q.t==='r'?R[q.i]:P[q.i];t.textContent=o.p?o[0]:`${o[1]}, ${n1(links(o).length,'roaster')}`;t.style.left=Math.max(110,Math.min(e.point.x,map.getContainer().clientWidth-110))+'px';t.style.top=Math.max(44,e.point.y)+'px'}});
+ map.on('mouseout',()=>$('tip').hidden=true);
+ $('zin').onclick=()=>map.zoomIn();$('zout').onclick=()=>map.zoomOut();$('world').onclick=()=>map.fitBounds(WORLD,{padding:10,duration:still?0:900});
+ $('q').oninput=()=>{more=40;home()};
+ $('origin').onchange=e=>{S.origin=e.target.value;more=40;refresh();if(S.origin&&vis.some(p=>p[6]!=null))fit(vis.filter(p=>p[6]!=null).map(p=>[p[7],p[6]]),7);else if(!S.origin)$('world').click()};
+ $('elev').onchange=e=>{S.elev=e.target.value;more=40;refresh()};$('sort').onchange=e=>{S.sort=e.target.value;more=40;refresh()};
+ $('rcc').onchange=e=>{S.rcc=e.target.value;more=40;home()};$('rsort').onchange=e=>{S.rsort=e.target.value;more=40;home()};
+ for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{S.tab=b.dataset.tab;more=40;home()};
+ $('hb').onclick=()=>height(!S.ht);
+ $('min').onchange=e=>{S.min=+e.target.value;more=40;refresh()};$('now').onchange=e=>{S.now=e.target.checked;more=40;refresh()};
+})().catch(e=>{console.error(e);$('load').innerHTML='<b>The map could not load.</b><span>Reload the page to try again.</span>'});
+}
+</script>
+</body>
+</html>
