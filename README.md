@@ -1,6 +1,6 @@
 # Coffee farms and roasters
 
-A world map of specialty coffee producers and the roasters that have sold or bought their beans, with growing elevation and prices in US dollars.
+A world map of specialty coffee producers and the roasters that have sold or bought their beans, with growing elevation, tasting notes by region, and prices in US dollars.
 
 Open it: https://lg11235.github.io/coffee-map/
 

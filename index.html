@@ -70,6 +70,10 @@ details{margin-top:26px;border-top:1px solid var(--line)}summary{min-height:48px
 .maplibregl-ctrl-attrib{font-size:11px;background:none!important}
 @media(max-width:640px){body{grid-template:47dvh minmax(0,1fr)/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);padding:16px 16px 40px}h1{font-size:26px}h2{font-size:24px}#key{bottom:8px;left:8px;font-size:13px}#hk{left:8px;bottom:46px}.maplibregl-ctrl-attrib{display:none}}
 #info h2{font-size:22px;margin:30px 0 8px}#info dl,#info dd{margin:0}#info dt{font-weight:600;margin-top:14px}#info ol{margin:0;padding:0;list-style:none;counter-reset:n}#info li{counter-increment:n;position:relative;padding:0 0 16px 42px;border:0}#info li::before{content:counter(n);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font-weight:600;font-size:14px}#info li:not(:last-child)::after{content:"";position:absolute;left:13px;top:32px;bottom:4px;width:2px;background:var(--line)}#info details{margin-top:14px}
+#wheel svg{display:block;width:100%;max-width:330px;margin:4px auto}#wheel [data-f]{cursor:pointer}#wheel text{font:600 13px Figtree,sans-serif;pointer-events:none}#wheel path:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
+.fb{display:grid;gap:7px;margin:10px 0}.fb div{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:14px}.fb s{position:relative;height:10px;border-radius:5px;background:var(--tint);text-decoration:none}.fb u{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.fb em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.fb b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.seg button{padding:0 6px}
 </style>
 </head>
 <body>
@@ -86,7 +90,7 @@ details{margin-top:26px;border-top:1px solid var(--line)}summary{min-height:48px
  <div id="home">
   <h1>Coffee farms and the roasters who sell them</h1>
   <p class="soft" id="count">Zoom into a region, choose a producer, and see every roaster found so far.</p>
-  <div class="seg" role="group" aria-label="What to show"><button data-tab="p" aria-pressed="true">Producers</button><button data-tab="r" aria-pressed="false">Roasters</button><button data-tab="i" aria-pressed="false">Info</button></div>
+  <div class="seg" role="group" aria-label="What to show"><button data-tab="p" aria-pressed="true">Producers</button><button data-tab="r" aria-pressed="false">Roasters</button><button data-tab="f" aria-pressed="false">Flavor</button><button data-tab="i" aria-pressed="false">Info</button></div>
   <input type="search" id="q" placeholder="Search a farm, producer or roaster" aria-label="Search a farm, producer or roaster" autocomplete="off">
   <div class="filters" id="fp">
    <select id="origin" aria-label="Growing country"><option value="">All countries</option></select>
@@ -100,6 +104,12 @@ details{margin-top:26px;border-top:1px solid var(--line)}summary{min-height:48px
   </div>
   <label class="now" id="nowl"><input type="checkbox" id="now"> Only coffees for sale now</label>
   <div id="list"></div>
+  <div id="flav" hidden>
+   <p class="soft small">The tasting notes published for each coffee, sorted into ten families. Tap a family to see where it turns up most, or tap a colored area on the map.</p>
+   <div id="wheel"></div>
+   <p id="flkey" class="small soft"></p>
+   <div id="flinfo"></div>
+  </div>
   <div id="info" class="txt" hidden>
    <p>This map connects specialty coffee producers with the roasters that have sold or bought their beans. There is no complete public list of these connections, so this one was pooled from four kinds of public source. <span id="cover"></span></p>
    <h2>Where the data came from</h2>
@@ -119,6 +129,10 @@ details{margin-top:26px;border-top:1px solid var(--line)}summary{min-height:48px
     <li><b>Add the elevation.</b> This is the growing elevation published for that producer’s coffees. When roasters differ, you see the full span, without figures far from the rest. It is never estimated from the map.</li>
     <li><b>Compare the prices.</b> Each price was divided by its bag size and turned into US dollars per 100 g. Pages that do not state the bag size have no price here.</li>
    </ol>
+   <h2>Tasting notes and the Flavor view</h2>
+   <p>The notes are the words roasters used for each coffee, from shop pages that label them and from Firstbloom Data. <span id="flcover"></span> Each word was sorted into one of ten families, and a coffee counts once for every family it mentions. Notes written in Japanese, Chinese or Korean are mostly not read.</p>
+   <p>An area’s share is the part of its coffees that mention a family. “Stands out” colors the family that is furthest above the average for all coffees, and only where the gap is unlikely to be chance. Countries need 15 coffees to be colored and regions need 10.</p>
+   <p>Treat it as a description of how these coffees are sold. Variety and processing shape flavor as much as place does, roasters describe things differently, and one busy farm can weigh heavily on a small region. The wheel and colors are this map’s own, not the SCA and World Coffee Research flavor wheel.</p>
    <h2>Reading the prices</h2>
    <p><b>Shop prices</b> use the bag closest to 250 g and exchange rates of <span id="fxd"></span>. The original price and bag size stay next to it. Shops in Europe, the UK and Australia usually include sales tax, and shops in the US and Canada usually do not. Shipping is never included. A sold out coffee keeps the last price its page showed, which may be a few years old.</p>
    <p><b>A roaster’s typical price</b> is the middle price of its single origin coffees for sale, in bags of 100 to 400 g, without decaf. It needs at least 3 coffees.</p>
@@ -161,7 +175,7 @@ const HT={'height-world':[-180,85.05113,180,-85.05113],'height-americas':[-119.0
 const img=(f,b)=>({type:'image',url:new URL(f,document.baseURI).href,coordinates:[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]]});
 function height(on){S.ht=on;$('hb').setAttribute('aria-pressed',on);$('hk').hidden=!on;for(const k in HT){if(on&&!map.getSource(k)){map.addSource(k,img(k+'.webp',HT[k]));map.addLayer(layers().find(l=>l.id===k),'ocean')}if(map.getLayer(k))map.setLayoutProperty(k,'visibility',on?'visible':'none')}}
 function layers(){const c=C,size=['interpolate',['linear'],['zoom'],1,['+',1.1,['*',.55,['sqrt',['get','n']]]],5,['+',2,['*',1.5,['sqrt',['get','n']]]],9,['+',4.6,['*',2,['sqrt',['get','n']]]]];
- const dim=sel?.t?.length?.18:1, region=['==',['get','x'],3];
+ const dim=sel?.t?.length?.18:S.tab==='f'&&!sel?.15:1, region=['==',['get','x'],3];
  return [
  {id:'sea',type:'background',paint:{'background-color':c.sea}},
  {id:'land',type:'fill',source:'land',paint:{'fill-color':c.land}},
@@ -200,11 +214,48 @@ const ele=p=>p[11]?(p[11][0]===p[11][1]?m0(p[11][0]):m0(p[11][0])+' to '+m0(p[11
 const rowP=(p,n)=>`<li><button class="row" data-p="${p.i}"><b>${esc(p[1])}</b><span>${esc([p[3],place(p)].filter(Boolean).join(' · '))}${p[11]||p.m?`<br>${[ele(p),p.m?usd(p.m)+' per 100 g':''].filter(Boolean).join(' · ')}`:''}</span><i>${n??links(p).length}</i></button></li>`;
 const rowR=(r,n)=>`<li><button class="row r" data-r="${r.i}"><b>${esc(r[0])}</b><span>${esc([r[1],cn(r[2])].filter(Boolean).join(', '))}${r[7]?`<br>${usd(r[7][0])} per 100 g, middle of ${r[7][1]} coffees`:''}</span><i>${n??r.p.length}</i></button></li>`;
 const place=p=>{const a=p[5].split(',')[0].trim();return (flat(a)===flat(cn(p[4]))?'':a+', ')+cn(p[4])};
+const FC=['#a02c6a','#eaae12','#ee7f58','#138f7c','#80392b','#a880d4','#cf9548','#5b3a2b','#ab9470','#57784a'],FD=[0,1,1,0,0,1,1,0,1,0],FS=['Berry','Citrus','Stone fruit','Tropical','Dried fruit','Floral','Sweet','Chocolate','Nutty','Spice'],NONE='#aaa29b';
+let FL=null,flF=-1,flA='',geoF=null,geoWait=null,flState='';
+const pct=x=>Math.round(x*100)+'%',sw=c=>`<span class="sw" style="background:${c}"></span>`;
+const areaV=k=>k[0]==='c'?FL.country[k.slice(2)]:FL.region[k.slice(2)];
+const areaName=k=>{const q=k.split('|');return q[0]==='c'?cn(q[1]):q[2]+', '+cn(q[1])};
+function areaStyle(v,min){if(!v||v[0]<min)return null;
+ if(flF<0){const f=v[2];if(f<0)return[NONE,.6];return[FC[f],Math.min(.92,.62+(v[1][f]/v[0]/FL.world[f]-1.15)*.35)]}
+ const p=(v[1][flF]+10*FL.world[flF])/(v[0]+10);return[FC[flF],Math.max(.07,Math.min(.95,p/(2*FL.world[flF])))]}
+function paintAreas(){for(const[src,kind,min]of[['g','c',15],['r','r',10]]){for(const f of geoF[src].features){const q=f.properties,k=kind==='c'?'c|'+q.c:'r|'+q.c+'|'+q.n,st=areaStyle(areaV(k),min);q.k=st?k:'';q.col=st?st[0]:NONE;q.op=st?st[1]:0}map.getSource(src==='g'?'fcty':'freg').setData(geoF[src])}}
+async function flavorSync(){if(!map||!FL||!map.getSource('prod'))return;const on=S.tab==='f'&&!sel,state=on+'|'+flF;if(state===flState)return;flState=state;
+ if(on&&!geoF){geoWait=geoWait||Promise.all(['growers','regions'].map(n=>fetch(n+'.json').then(x=>x.json())));const[g,r]=await geoWait;if(!geoF){geoF={g,r};
+   map.addSource('fcty',{type:'geojson',data:g});map.addSource('freg',{type:'geojson',data:r});const paint={'fill-color':['get','col'],'fill-opacity':['get','op']};
+   map.addLayer({id:'fc',type:'fill',source:'fcty',maxzoom:4.2,paint},'ocean');map.addLayer({id:'fr',type:'fill',source:'freg',minzoom:4.2,paint},'ocean')}}
+ if(geoF){const now=S.tab==='f'&&!sel;for(const id of['fc','fr'])map.setLayoutProperty(id,'visibility',now?'visible':'none');if(now)paintAreas()}
+ repaint()}
+function wheel(){const n=10,R0=56,R1=148,pt=(r,a)=>[(r*Math.cos(a)).toFixed(2),(r*Math.sin(a)).toFixed(2)].join(' ');let h='';
+ for(let i=0;i<n;i++){const a=i/n*2*Math.PI-Math.PI/2,b=(i+1)/n*2*Math.PI-Math.PI/2,m=(a+b)/2,deg=m*180/Math.PI,flip=deg>90;
+  h+=`<g data-f="${i}" opacity="${flF<0||flF===i?1:.35}"><path tabindex="0" role="button" aria-label="${esc(FL.fam[i])}" aria-pressed="${flF===i}" d="M${pt(R0,a)}L${pt(R1,a)}A${R1} ${R1} 0 0 1 ${pt(R1,b)}L${pt(R0,b)}A${R0} ${R0} 0 0 0 ${pt(R0,a)}Z" fill="${FC[i]}" stroke="var(--bg)" stroke-width="2"/><text transform="rotate(${flip?deg-180:deg}) translate(${flip?-102:102} 0)" text-anchor="middle" dominant-baseline="central" fill="${FD[i]?'#2a1a1e':'#fff'}">${FS[i]}</text></g>`}
+ $('wheel').innerHTML=`<svg viewBox="-150 -150 300 300" aria-label="Flavor families">${h}<g data-f="-1"><circle tabindex="0" role="button" aria-label="Show what stands out" r="50" fill="${flF<0?'var(--ink)':'var(--tint)'}"/><text text-anchor="middle" fill="${flF<0?'var(--bg)':'var(--ink)'}"><tspan x="0" y="-3">Stands</tspan><tspan x="0" y="13">out</tspan></text></g></svg>`}
+const flRow=(k,right,sub)=>`<li><button class="row" data-area="${esc(k)}"><b>${esc(areaName(k))}</b><span>${sub}</span><i>${right}</i></button></li>`;
+function flavorPanel(){if(!FL)return;wheel();
+ $('flkey').innerHTML=flF<0?`Each area takes the color of the family it mentions unusually often. ${sw(NONE)}Grey means nothing stands out. No color means too few coffees.`:`${sw(FC[flF])}Darker means more of the area’s coffees mention it. Words counted include ${esc(FL.words[flF].join(', '))}.`;
+ const all=[...Object.entries(FL.country).filter(x=>x[1][0]>=15).map(([c,v])=>['c|'+c,v]),...Object.entries(FL.region).map(([c,v])=>['r|'+c,v])];
+ let h='';
+ if(flA&&areaV(flA)){const v=areaV(flA),o=v[1].map((k,i)=>[k/v[0],i]).sort((a,b)=>b[0]-a[0]),top=Math.max(.6,o[0][0],...FL.world);
+  h=`<div class="box"><h3>${esc(areaName(flA))}</h3><p class="soft small">${n1(v[0],'coffee')} with tasting notes. The line on each bar is the average for all coffees.</p><div class="fb">${o.map(([p,i])=>`<div><span>${FS[i]}</span><s><u style="width:${p/top*100}%;background:${FC[i]}"></u><em style="left:${FL.world[i]/top*100}%"></em></s><b>${pct(p)}</b></div>`).join('')}</div><button id="flclear">Back to all areas</button></div>`}
+ else if(flF<0){h=`<h3><span>Countries</span><span></span></h3><ul>${all.filter(x=>x[0][0]==='c').sort((a,b)=>b[1][0]-a[1][0]).map(([k,v])=>v[2]<0?flRow(k,'',`Nothing stands out, ${n1(v[0],'coffee')}`):flRow(k,pct(v[1][v[2]]/v[0]),`${sw(FC[v[2]])}${esc(FL.fam[v[2]])}, against ${pct(FL.world[v[2]])} overall. ${n1(v[0],'coffee')}`)).join('')}</ul>`}
+ else{const sc=v=>(v[1][flF]+10*FL.world[flF])/(v[0]+10),list=t=>all.filter(x=>x[0][0]===t).sort((a,b)=>sc(b[1])-sc(a[1])).slice(0,8).map(([k,v])=>flRow(k,pct(v[1][flF]/v[0]),n1(v[0],'coffee'))).join('');
+  h=`<p class="soft small">${esc(FL.fam[flF])} is mentioned for ${pct(FL.world[flF])} of all coffees.</p><h3><span>Countries with the most</span><span></span></h3><ul>${list('c')}</ul><h3><span>Regions with the most</span><span></span></h3><ul>${list('r')}</ul>`}
+ $('flinfo').innerHTML=h}
+function goArea(k){flA=k;flavorPanel();const q=k.split('|');if(!geoF)return;const f=(q[0]==='c'?geoF.g:geoF.r).features.filter(f=>f.properties.c===q[1]&&(q[0]==='c'||f.properties.n===q[2]));const pts=[];const walk=c=>typeof c[0]==='number'?pts.push(c):c.forEach(walk);f.forEach(x=>walk(x.geometry.coordinates));if(pts.length){if(q[0]==='c'){const xs=P.filter(p=>p[4]===q[1]&&p[6]!=null).map(p=>[p[7],p[6]]);fit(xs.length?xs:pts,4.1)}else fit(pts,7.5)}}
+function flPick(el){const g=el.closest('#wheel [data-f]');if(g){flF=+g.dataset.f===flF?-1:+g.dataset.f;flA='';flavorPanel();flavorSync();return true}
+ const a=el.closest('[data-area]');if(a){goArea(a.dataset.area);$('flinfo').scrollIntoView({block:'start'});return true}
+ if(el.closest('#flclear')){flA='';flavorPanel();return true}return false}
+function flBox(p){const v=FL?.producer[p.i];if(!v)return'<div class="box"><h3>Tasting notes</h3><p class="soft small">None found in the sources.</p></div>';
+ const o=v[1].map((k,i)=>[k,i]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]);
+ return`<div class="box"><h3>Tasting notes</h3><p class="soft small">How many of ${n1(v[0],'coffee')} with notes mention each family.</p><div class="fb">${o.map(([k,i])=>`<div><span>${FS[i]}</span><s><u style="width:${k/v[0]*100}%;background:${FC[i]}"></u></s><b>${k}</b></div>`).join('')}</div><p class="small soft">Often: ${esc(v[2].join(', '))}.</p></div>`}
 function home(){
  const q=flat($('q').value.trim()),hit=s=>q.split(/\s+/).every(w=>s.includes(w));let h='';
- const inf=S.tab==='i';$('fp').hidden=$('nowl').hidden=S.tab!=='p';$('fr').hidden=S.tab!=='r';$('info').hidden=!inf;$('q').hidden=$('list').hidden=inf;
+ const inf=S.tab==='i',fla=S.tab==='f';$('flav').hidden=!fla;$('fp').hidden=$('nowl').hidden=S.tab!=='p';$('fr').hidden=S.tab!=='r';$('info').hidden=!inf;$('q').hidden=$('list').hidden=inf||fla;flavorSync();
  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===S.tab);
- if(inf)return;
+ if(inf||fla)return;
  if(S.tab==='r'){
   let a=R.filter(r=>r.p.length&&(!S.rcc||r[2]===S.rcc)&&(q.length<2||hit(r.s)));
   a=S.rsort==='n'?a.sort((x,y)=>y.p.length-x.p.length):a.filter(r=>r[7]&&r[7][1]>=5).sort((x,y)=>S.rsort==='c'?x[7][0]-y[7][0]:y[7][0]-x[7][0]);
@@ -262,7 +313,7 @@ function openP(p,move=true){
  ${p[3]?`<p>${esc(p[3])}</p>`:''}<p class="soft small">${p[5]?esc(p[5])+'. ':''}${WHERE[p[8]]}</p>
  <p class="big"><b>${n1(ls.length,'roaster')}</b>${cs.size?' in '+(cs.size===1?'1 country':cs.size+' countries'):''}</p>
  <div class="acts">${p[6]!=null?'<button id="near">Zoom to the producer</button>':''}<button id="wide">Show all roasters</button></div>
- ${elevBox(p)}${priceBox(p)}${greenBox(p)}
+ ${flBox(p)}${elevBox(p)}${priceBox(p)}${greenBox(p)}
  ${group(ls,l=>R[l[0]][2]).map(([c,a])=>`<h3><span>${esc(cn(c))}</span></h3><ul>${a.map(l=>{const r=R[l[0]];return`<li><button class="row r" data-r="${r.i}"><b>${esc(r[0])}</b><span>${esc(r[1]||(r[3]==null?'City not confirmed, so not on the map':''))}</span></button><div class="ev">${l[1].map(e=>evid(e,p,r)).join('')}</div></li>`}).join('')}</ul>`).join('')}
  ${kin.length?`<h3><span>Other listings with the same producer name</span><span>Roasters</span></h3><ul>${kin.map(o=>rowP(o,o[10].length)).join('')}</ul>`:''}`;
  show(p[0]);const rr=ls.map(l=>R[l[0]]).filter(r=>r[3]!=null).map(r=>({c:[r[4],r[3]],p:{t:'r',i:r.i,name:r[0]}}));
@@ -285,27 +336,30 @@ function openR(r,move=true){
  r[3]!=null?draw({c:[r[4],r[3]],p:{t:'r',i:r.i,name:r[0]}},pp):loose(pp);
  repaint();if(move&&ends.length)fit(ends);$('wide').onclick=()=>fit(ends)}
 let own='',listTop=0;
-function show(h){if(!$('home').hidden)listTop=$('panel').scrollTop;$('home').hidden=true;$('detail').hidden=false;$('panel').scrollTop=0;$('back').onclick=close;own=h;if(location.hash.slice(1)!==h)location.hash=h;$('detail').querySelector('h2').focus({preventScroll:true})}
-function close(){sel=null;$('home').hidden=false;$('detail').hidden=true;map.getSource('lines').setData(none);map.getSource('pick').setData(none);repaint();home();$('panel').scrollTop=listTop;own=S.tab==='i'?'info':'';if(location.hash)location.hash=own||'map'}
+function show(h){queueMicrotask(flavorSync);if(!$('home').hidden)listTop=$('panel').scrollTop;$('home').hidden=true;$('detail').hidden=false;$('panel').scrollTop=0;$('back').onclick=close;own=h;if(location.hash.slice(1)!==h)location.hash=h;$('detail').querySelector('h2').focus({preventScroll:true})}
+function close(){sel=null;$('home').hidden=false;$('detail').hidden=true;map.getSource('lines').setData(none);map.getSource('pick').setData(none);repaint();home();flavorSync();$('panel').scrollTop=listTop;own=S.tab==='i'?'info':'';if(location.hash)location.hash=own||'map'}
 function route(){const h=location.hash.slice(1);if(h===own)return;if(!h||h==='map'||h==='info'){if(sel)close();const t=h==='info'?'i':S.tab==='i'?'p':S.tab;if(t!==S.tab){S.tab=t;home();$('panel').scrollTop=0}own=h==='info'?h:'';if(own&&location.hash!=='#info')location.hash='info';return}
  const r=R.find(r=>r.h===h);if(r){openR(r);return}const p=P.find(p=>p[0]===h);if(p)openP(p)}
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-p],[data-r],#more');if(!b)return;if(b.id==='more'){more+=60;home();return}b.dataset.p!=null?openP(P[b.dataset.p]):openR(R[b.dataset.r])});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('#wheel')){e.preventDefault();flPick(e.target)}});
+document.addEventListener('click',e=>{if(flPick(e.target))return;const b=e.target.closest('[data-p],[data-r],#more');if(!b)return;if(b.id==='more'){more+=60;home();return}b.dataset.p!=null?openP(P[b.dataset.p]):openR(R[b.dataset.r])});
 const WORLD=[[-112,-32],[152,32]];
 
-const files=['producers','roasters','meta','land','sea','country-names'],later=['growers','lakes','region-names','towns','rivers','regions'],total=3907574;
+const files=['producers','roasters','meta','land','sea','country-names','flavor'],later=['growers','lakes','region-names','towns','rivers','regions'],total=4304091;
 let got=0;
 async function load(n){const r=await fetch(n+'.json');if(!r.ok)throw Error(n);const rd=r.body.getReader(),parts=[];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('bar').value=Math.min(99,got/total*100);$('msg').textContent=(got/1e6).toFixed(1)+' of '+(total/1e6).toFixed(1)+' MB'}
  return JSON.parse(await new Blob(parts).text())}
 
 (async()=>{
  const D=Object.fromEntries(await Promise.all(files.map(async f=>[f,await load(f)])));
- P=D.producers;R=D.roasters;META=D.meta;R.forEach((r,i)=>{r.i=i;r.p=[];r.h='roaster-'+(flat(r[0]).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||i);r.s=flat([r[0],r[1],cn(r[2])].join(' '))});
+ P=D.producers;R=D.roasters;META=D.meta;FL=D.flavor;R.forEach((r,i)=>{r.i=i;r.p=[];r.h='roaster-'+(flat(r[0]).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||i);r.s=flat([r[0],r[1],cn(r[2])].join(' '))});
  P.forEach((p,i)=>{p.i=i;p.s=flat([p[1],p[3],p[5],cn(p[4])].join(' '));p[10].forEach(l=>R[l[0]].p.push(p));const pv=k=>p[10].flatMap(l=>l[1].filter(e=>e[0]==='s'&&e[4]&&(k||e[6])).map(e=>e[4][0]));p.m=med(pv(0))||med(pv(1))});
  mid=med(R.filter(r=>r[7]&&r[7][1]>=5).map(r=>r[7][0]));
  const oc=group(P,p=>p[4]);$('origin').insertAdjacentHTML('beforeend',oc.map(([c,a])=>[cn(c),c,a.length]).sort((a,b)=>a[0].localeCompare(b[0])).map(o=>`<option value="${esc(o[1])}">${esc(o[0])} (${o[2]})</option>`).join(''));
  const rc=new Set(R.map(r=>r[2]).filter(Boolean)).size,nl=P.reduce((s,p)=>s+p[10].length,0);
+ flavorPanel();
  $('count').textContent=`${n1(P.length,'producer')} in ${oc.length} countries, linked to ${n1(R.length,'roaster')} in ${rc}. Tap a dot to see its roasters, elevation and prices.`;
+ $('flcover').textContent=`${m0(FL.n)} coffees from ${m0(FL.producers)} producers have notes here.`;
  $('cover').textContent=`It holds ${n1(nl,'link')} between ${n1(P.length,'producer')} and ${n1(R.length,'roaster')}. Each roaster entry shows its source.`;
  const by={s:0,f:0,a:0,r:0},pc=[0,0,0,0,0];for(const p of P){pc[p[8]]++;for(const l of p[10])for(const k of new Set(l[1].map(e=>e[0])))by[k]++}
  $('srcs').innerHTML=[['s','Online shops'],['f','Firstbloom Data'],['a','Cup of Excellence auctions'],['r','Price reports']].map(([k,t])=>`<div><span>${t}</span><b class="pr">${m0(by[k])}</b><u style="width:${by[k]/by.s*100}%"></u></div>`).join('');
@@ -329,6 +383,7 @@ async function load(n){const r=await fetch(n+'.json');if(!r.ok)throw Error(n);co
  const near=(e,r)=>{const f=map.queryRenderedFeatures(box(e,r),{layers:['pick','dots']});
   const d=f=>{const q=map.project(f.geometry.coordinates);return Math.hypot(q.x-e.point.x,q.y-e.point.y)-(f.layer.id==='pick'?6:0)};return f.sort((a,b)=>d(a)-d(b))};
  map.on('click',e=>{$('tip').hidden=true;const raw=map.queryRenderedFeatures(box(e,14),{layers:['pick','dots']}),f=near(e,14),z=map.getZoom();
+  if(S.tab==='f'&&!sel&&geoF&&!(z>=6&&f[0])){const k=map.queryRenderedFeatures(e.point,{layers:['fc','fr']})[0]?.properties.k;if(k){goArea(k);$('flinfo').scrollIntoView({block:'start'});return}}
   if(f[0]?.layer.id==='pick'){const q=f[0].properties;q.t==='p'?openP(P[q.i]):openR(R[q.i]);return}
   if(raw.length&&(z<4.2||z<6&&raw.length>6)&&!sel){map.easeTo({center:e.lngLat,zoom:z+2.4,duration:still?0:700});return}
   if(f[0])openP(P[f[0].properties.i])});
@@ -339,7 +394,7 @@ async function load(n){const r=await fetch(n+'.json');if(!r.ok)throw Error(n);co
  $('origin').onchange=e=>{S.origin=e.target.value;more=40;refresh();if(S.origin&&vis.some(p=>p[6]!=null))fit(vis.filter(p=>p[6]!=null).map(p=>[p[7],p[6]]),7);else if(!S.origin)$('world').click()};
  $('elev').onchange=e=>{S.elev=e.target.value;more=40;refresh()};$('sort').onchange=e=>{S.sort=e.target.value;more=40;refresh()};
  $('rcc').onchange=e=>{S.rcc=e.target.value;more=40;home()};$('rsort').onchange=e=>{S.rsort=e.target.value;more=40;home()};
- for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{S.tab=b.dataset.tab;more=40;home();$('panel').scrollTop=0;own=S.tab==='i'?'info':'';if(location.hash.slice(1)!==own)location.hash=own||'map'};
+ for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{S.tab=b.dataset.tab;more=40;home();if(S.tab==='f'){flA='';flavorPanel()}flavorSync();$('panel').scrollTop=S.tab==='f'&&small()?b.parentNode.getBoundingClientRect().top-$('panel').getBoundingClientRect().top+$('panel').scrollTop-6:0;own=S.tab==='i'?'info':'';if(location.hash.slice(1)!==own)location.hash=own||'map'};
  $('hb').onclick=()=>height(!S.ht);
  $('min').onchange=e=>{S.min=+e.target.value;more=40;refresh()};$('now').onchange=e=>{S.now=e.target.checked;more=40;refresh()};
 })().catch(e=>{console.error(e);$('load').innerHTML='<b>The map could not load.</b><span>Reload the page to try again.</span>'});
